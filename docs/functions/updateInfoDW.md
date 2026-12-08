@@ -8,7 +8,7 @@
 
 > **updateInfoDW**(`chartId`, `metadata`, `options?`): `Promise`\<`void` \| `Response`\>
 
-Defined in: [journalism-dataviz/src/dataviz/updateInfoDW.ts:47](https://github.com/nshiab/journalism-dataviz/blob/v1.0.27/src/dataviz/updateInfoDW.ts#L47)
+Defined in: [journalism-dataviz/src/dataviz/updateInfoDW.ts:47](https://github.com/nshiab/journalism-dataviz/blob/v1.0.32/src/dataviz/updateInfoDW.ts#L47)
 
 Updates the title, description, and notes of a Datawrapper chart, table, or map in one API request.
 

@@ -8,7 +8,7 @@
 
 > **sleep**(`ms`, `options?`): `Promise`\<`void`\>
 
-Defined in: [journalism-extras/src/extras/sleep.ts:46](https://github.com/nshiab/journalism-extras/blob/v1.0.12/src/extras/sleep.ts#L46)
+Defined in: [journalism-extras/src/extras/sleep.ts:46](https://github.com/nshiab/journalism-extras/blob/v1.0.16/src/extras/sleep.ts#L46)
 
 Pauses the execution of an asynchronous function for a specified duration. This utility is useful for introducing delays in workflows, throttling requests, or simulating real-world latencies.
 

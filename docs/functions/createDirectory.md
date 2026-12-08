@@ -8,7 +8,7 @@
 
 > **createDirectory**(`path`): `void`
 
-Defined in: [journalism-extras/src/extras/createDirectory.ts:25](https://github.com/nshiab/journalism-extras/blob/v1.0.12/src/extras/createDirectory.ts#L25)
+Defined in: [journalism-extras/src/extras/createDirectory.ts:25](https://github.com/nshiab/journalism-extras/blob/v1.0.16/src/extras/createDirectory.ts#L25)
 
 Recursively creates a directory structure. This function is useful for ensuring that a path exists before writing a file to it.
 

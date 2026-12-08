@@ -8,7 +8,7 @@
 
 > **reencode**(`inputFilePath`, `outputFilePath`, `fromEncoding`, `toEncoding`, `options?`): `Promise`\<`void`\>
 
-Defined in: [journalism-extras/src/extras/reencode.ts:36](https://github.com/nshiab/journalism-extras/blob/v1.0.12/src/extras/reencode.ts#L36)
+Defined in: [journalism-extras/src/extras/reencode.ts:36](https://github.com/nshiab/journalism-extras/blob/v1.0.16/src/extras/reencode.ts#L36)
 
 Converts a file from one character encoding to another. This function is particularly optimized for handling large files.
 

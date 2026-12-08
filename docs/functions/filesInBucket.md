@@ -8,7 +8,7 @@
 
 > **filesInBucket**(`options?`): `Promise`\<`string`[]\>
 
-Defined in: [journalism-google/src/google/filesInBucket.ts:47](https://github.com/nshiab/journalism-google/blob/v2.0.0/src/google/filesInBucket.ts#L47)
+Defined in: [journalism-google/src/google/filesInBucket.ts:48](https://github.com/nshiab/journalism-google/blob/v2.0.5/src/google/filesInBucket.ts#L48)
 
 Lists files within a Google Cloud Storage (GCS) bucket. You can list all files in the bucket or narrow down the results to a specific folder. The function can also return the full Google Storage URIs for each file.
 
@@ -25,6 +25,12 @@ Optional configuration for listing files.
 `string`
 
 The name of the Google Cloud Storage bucket. If not provided, it defaults to the `BUCKET_NAME` environment variable.
+
+#### credentials?
+
+`string` \| \{ `email`: `string`; `privateKey`: `string`; \}
+
+A service-account JSON file path or the service-account email and private key.
 
 #### folder?
 

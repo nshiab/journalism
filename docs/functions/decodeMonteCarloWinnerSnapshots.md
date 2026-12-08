@@ -8,7 +8,7 @@
 
 > **decodeMonteCarloWinnerSnapshots**(`ws`): `object`[]
 
-Defined in: [journalism-finance/src/finance/decodeMonteCarloResults.ts:162](https://github.com/nshiab/journalism-finance/blob/v2.0.3/src/finance/decodeMonteCarloResults.ts#L162)
+Defined in: [journalism-finance/src/finance/decodeMonteCarloResults.ts:162](https://github.com/nshiab/journalism-finance/blob/v2.0.8/src/finance/decodeMonteCarloResults.ts#L162)
 
 Decodes a `winnerSnapshots` result into a flat record array.
 

@@ -6,9 +6,9 @@
 
 # Function: getInfoDW()
 
-> **getInfoDW**(`chartId`, `options?`): `Promise`\<`Record`\<`string`, `unknown`\> \| `Response`\>
+> **getInfoDW**(`chartId`, `options?`): `Promise`\<`Response` \| `Record`\<`string`, `unknown`\>\>
 
-Defined in: [journalism-dataviz/src/dataviz/getInfoDW.ts:39](https://github.com/nshiab/journalism-dataviz/blob/v1.0.27/src/dataviz/getInfoDW.ts#L39)
+Defined in: [journalism-dataviz/src/dataviz/getInfoDW.ts:39](https://github.com/nshiab/journalism-dataviz/blob/v1.0.32/src/dataviz/getInfoDW.ts#L39)
 
 Gets information and settings for a Datawrapper chart, table, or map.
 
@@ -42,7 +42,7 @@ If `true`, the function will return the full, unconsumed `Response` object from 
 
 ## Returns
 
-`Promise`\<`Record`\<`string`, `unknown`\> \| `Response`\>
+`Promise`\<`Response` \| `Record`\<`string`, `unknown`\>\>
 
 A Promise that resolves to a parsed `Record<string, unknown>` by default, or a `Response` object if `returnResponse` is `true`.
 

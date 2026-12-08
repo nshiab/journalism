@@ -8,7 +8,7 @@
 
 > **removeDirectory**(`path`): `void`
 
-Defined in: [journalism-extras/src/extras/removeDirectory.ts:25](https://github.com/nshiab/journalism-extras/blob/v1.0.12/src/extras/removeDirectory.ts#L25)
+Defined in: [journalism-extras/src/extras/removeDirectory.ts:25](https://github.com/nshiab/journalism-extras/blob/v1.0.16/src/extras/removeDirectory.ts#L25)
 
 Removes a directory and all its contents recursively.
 

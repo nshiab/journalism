@@ -10,7 +10,7 @@
 
 > **addMahalanobisDistance**\<`T`\>(`origin`, `data`, `options`): (`T` & `object`)[]
 
-Defined in: [journalism-statistics/src/statistics/addMahalanobisDistance.ts:65](https://github.com/nshiab/journalism-statistics/blob/v1.5.9/src/statistics/addMahalanobisDistance.ts#L65)
+Defined in: [journalism-statistics/src/statistics/addMahalanobisDistance.ts:65](https://github.com/nshiab/journalism-statistics/blob/v1.5.13/src/statistics/addMahalanobisDistance.ts#L65)
 
 Calculates the Mahalanobis distance for each object in an array relative to a specified origin point.
 
@@ -112,7 +112,7 @@ console.log(wines);
 
 > **addMahalanobisDistance**\<`T`\>(`origin`, `data`, `options?`): (`T` & `object`)[]
 
-Defined in: [journalism-statistics/src/statistics/addMahalanobisDistance.ts:65](https://github.com/nshiab/journalism-statistics/blob/v1.5.9/src/statistics/addMahalanobisDistance.ts#L65)
+Defined in: [journalism-statistics/src/statistics/addMahalanobisDistance.ts:65](https://github.com/nshiab/journalism-statistics/blob/v1.5.13/src/statistics/addMahalanobisDistance.ts#L65)
 
 Calculates the Mahalanobis distance for each object in an array relative to a specified origin point (without similarity scores).
 

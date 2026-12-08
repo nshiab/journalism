@@ -8,7 +8,7 @@
 
 > **getCovarianceMatrix**(`data`, `options?`): `number`[][]
 
-Defined in: [journalism-statistics/src/statistics/getCovarianceMatrix.ts:103](https://github.com/nshiab/journalism-statistics/blob/v1.5.9/src/statistics/getCovarianceMatrix.ts#L103)
+Defined in: [journalism-statistics/src/statistics/getCovarianceMatrix.ts:103](https://github.com/nshiab/journalism-statistics/blob/v1.5.13/src/statistics/getCovarianceMatrix.ts#L103)
 
 Computes the covariance matrix for a given dataset. The covariance matrix is a square matrix that describes the covariance between each pair of variables in a dataset.
 

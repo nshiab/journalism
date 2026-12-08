@@ -8,15 +8,21 @@
 
 > **askGeminiPool**\<`TResponse`\>(`requests`, `poolSize`, `poolOptions?`): `Promise`\<\{ `errors`: `object`[]; `results`: `object`[]; \}\>
 
-Defined in: [journalism-ai/src/ai/askGeminiPool.ts:163](https://github.com/nshiab/journalism-ai/blob/v3.0.0/src/ai/askGeminiPool.ts#L163)
+Defined in: [journalism-ai/src/ai/askGeminiPool.ts:146](https://github.com/nshiab/journalism-ai/blob/v3.0.11/src/ai/askGeminiPool.ts#L146)
 
 Processes multiple Gemini requests concurrently using a pool of workers. This function wraps [askGemini](askGemini.md) and manages parallel execution, retries, progress logging, and error handling for batch operations.
 
 Each request in the array is processed by a worker from the pool. The pool size controls how many requests run simultaneously. Results and errors are returned separately, sorted by their original index, making it easy to match outputs back to inputs.
 
-**Caching**: each request uses [askGemini](askGemini.md)'s default caching behavior, so
-responses are persisted in `.journalism-cache` by default. Set
-`options.cache: false` on an individual request to disable caching for it.
+**Caching**: the original model response is cached before `processResponse`
+runs. When the pool retries a callback failure, it runs the callback again
+on the cached response. Set `options.cache: false` on a request to call the
+provider again on every retry.
+
+**Thinking** defaults to `"low"` for each request. To override it, set a
+supported `thinkingLevel` or `thinkingBudget` in that request's `options`.
+A rejected setting follows the pool's retry policy. If the request ultimately
+fails, its error appears in `errors`.
 
 ## Type Parameters
 
@@ -70,7 +76,7 @@ A function that receives the error and returns whether the request should be ret
 
 `Promise`\<\{ `errors`: `object`[]; `results`: `object`[]; \}\>
 
-A Promise that resolves to an object with `results` (successful responses with their index and request) and `errors` (failed requests with their index, request, and error), both sorted by original index.
+A Promise that resolves to an object with `results` (successful responses with their index and request) and `errors` (failed requests with their index, request, and error), both sorted by original index. Returned requests omit any service-account `credentials`.
 
 ## Examples
 

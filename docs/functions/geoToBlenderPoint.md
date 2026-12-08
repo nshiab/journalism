@@ -10,7 +10,7 @@
 
 > **geoToBlenderPoint**(`lon`, `lat`, `projection`, `options?`): `object`
 
-Defined in: [journalism-geo/src/geo/geoToBlenderPoint.ts:37](https://github.com/nshiab/journalism-geo/blob/v1.0.26/src/geo/geoToBlenderPoint.ts#L37)
+Defined in: [journalism-geo/src/geo/geoToBlenderPoint.ts:37](https://github.com/nshiab/journalism-geo/blob/v1.0.30/src/geo/geoToBlenderPoint.ts#L37)
 
 Converts one longitude/latitude coordinate into Blender coordinates.
 
@@ -114,7 +114,7 @@ const point = geoToBlenderPoint(-73.5674, 45.5019, projection, {
 
 > **geoToBlenderPoint**(`lon`, `lat`, `projection`, `options`): \[`number`, `number`, `number`\]
 
-Defined in: [journalism-geo/src/geo/geoToBlenderPoint.ts:37](https://github.com/nshiab/journalism-geo/blob/v1.0.26/src/geo/geoToBlenderPoint.ts#L37)
+Defined in: [journalism-geo/src/geo/geoToBlenderPoint.ts:37](https://github.com/nshiab/journalism-geo/blob/v1.0.30/src/geo/geoToBlenderPoint.ts#L37)
 
 Converts one longitude/latitude coordinate into Blender coordinates.
 

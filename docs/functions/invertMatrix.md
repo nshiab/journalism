@@ -8,7 +8,7 @@
 
 > **invertMatrix**(`matrix`): `number`[][]
 
-Defined in: [journalism-statistics/src/statistics/invertMatrix.ts:47](https://github.com/nshiab/journalism-statistics/blob/v1.5.9/src/statistics/invertMatrix.ts#L47)
+Defined in: [journalism-statistics/src/statistics/invertMatrix.ts:47](https://github.com/nshiab/journalism-statistics/blob/v1.5.13/src/statistics/invertMatrix.ts#L47)
 
 Computes the inverse of a square matrix.
 

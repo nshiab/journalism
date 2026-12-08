@@ -8,7 +8,7 @@
 
 > **askOllama**\<`TResponse`\>(`prompt`, `options?`): `Promise`\<\{ `contextWindow`: `number` \| `null`; `durationMs`: `number`; `files`: `object`[]; `fromCache`: `boolean`; `model`: `string`; `outputTokenCount`: `number`; `prompt`: `string`; `promptTokenCount`: `number`; `response`: `TResponse`; `systemPrompt`: `string` \| `null`; `temperature`: `number`; `thinkingLevel`: `boolean` \| `"low"` \| `"medium"` \| `"high"` \| `null`; `thoughts`: `string` \| `null`; `tokensPerSecond`: `number` \| `null`; `totalTokens`: `number`; \}\>
 
-Defined in: [journalism-ai/src/ai/askOllama.ts:143](https://github.com/nshiab/journalism-ai/blob/v3.0.0/src/ai/askOllama.ts#L143)
+Defined in: [journalism-ai/src/ai/askOllama.ts:107](https://github.com/nshiab/journalism-ai/blob/v3.0.11/src/ai/askOllama.ts#L107)
 
 Interacts with a local Ollama model to perform a wide range of tasks.
 
@@ -21,8 +21,10 @@ non-default host.
 **File handling**: pass local files via `files: [{ path, type }]`. Only `"image"`
 and `"text"` types are supported for now.
 
-**Caching**: responses are persisted in `.journalism-cache` by default. Set
-`cache: false` to disable caching.
+**Caching**: the original model response is saved in `.journalism-cache`
+before `processResponse` runs. The callback also runs on cache hits. If it
+throws or rejects, the error propagates and the original response stays cached.
+Set `cache: false` to disable caching.
 
 Temperature defaults to 0 for deterministic responses.
 
@@ -46,7 +48,7 @@ The primary text prompt.
 
 `boolean`
 
-Cache the response in `.journalism-cache`. Defaults to `true`.
+Cache the original model response. Defaults to true.
 
 #### contextWindow?
 
@@ -82,7 +84,7 @@ Extra params merged into `client.chat`.
 
 (`response`) => `TResponse` \| `Promise`\<`TResponse`\>
 
-Transform or validate the response before returning it; rejected cached responses are removed.
+Transform or validate the response on every call, including cache hits. Callback failures leave the original response cached.
 
 #### schemaJson?
 

@@ -8,7 +8,7 @@
 
 > **getSampleSizeMean**\<`T`\>(`data`, `key`, `confidenceLevel`, `marginOfError`, `options?`): `number`
 
-Defined in: [journalism-statistics/src/statistics/getSampleSizeMean.ts:74](https://github.com/nshiab/journalism-statistics/blob/v1.5.9/src/statistics/getSampleSizeMean.ts#L74)
+Defined in: [journalism-statistics/src/statistics/getSampleSizeMean.ts:74](https://github.com/nshiab/journalism-statistics/blob/v1.5.13/src/statistics/getSampleSizeMean.ts#L74)
 
 Calculates the required sample size for estimating a population mean with a specified confidence level and margin of error.
 

@@ -8,7 +8,7 @@
 
 > **getGbmParameters**(`values`, `periodsPerYear`): `object`
 
-Defined in: [journalism-statistics/src/statistics/getGbmParameters.ts:27](https://github.com/nshiab/journalism-statistics/blob/v1.5.9/src/statistics/getGbmParameters.ts#L27)
+Defined in: [journalism-statistics/src/statistics/getGbmParameters.ts:27](https://github.com/nshiab/journalism-statistics/blob/v1.5.13/src/statistics/getGbmParameters.ts#L27)
 
 Calculates the parameters (drift `mu` and volatility `sigma`) for a Geometric Brownian Motion (GBM) model based on historical data.
 

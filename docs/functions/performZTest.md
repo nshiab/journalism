@@ -8,7 +8,7 @@
 
 > **performZTest**\<`T`\>(`populationData`, `sampleData`, `variableKey`, `options?`): `object`
 
-Defined in: [journalism-statistics/src/statistics/performZTest.ts:82](https://github.com/nshiab/journalism-statistics/blob/v1.5.9/src/statistics/performZTest.ts#L82)
+Defined in: [journalism-statistics/src/statistics/performZTest.ts:82](https://github.com/nshiab/journalism-statistics/blob/v1.5.13/src/statistics/performZTest.ts#L82)
 
 Performs a one-sample Z-test to determine if a sample mean is significantly different from a population mean.
 

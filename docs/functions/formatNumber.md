@@ -8,7 +8,7 @@
 
 > **formatNumber**(`number`, `options?`): `string`
 
-Defined in: [journalism-format/src/format/formatNumber.ts:62](https://github.com/nshiab/journalism-format/blob/v1.1.12/src/format/formatNumber.ts#L62)
+Defined in: [journalism-format/src/format/formatNumber.ts:80](https://github.com/nshiab/journalism-format/blob/v1.1.16/src/format/formatNumber.ts#L80)
 
 Formats a number according to specified style, rounding, and display options. This versatile function can handle various numerical formatting needs.
 
@@ -30,7 +30,7 @@ An object containing various formatting options.
 
 `boolean`
 
-If `true`, the number will be abbreviated (e.g., 1,200,000 becomes "1.2M"). Defaults to `false`.
+If `true`, abbreviates numbers using K, M, B, or T, with T as the largest unit. Rounding to 1,000 advances to the next available unit. Defaults to `false`.
 
 #### decimals?
 
@@ -131,4 +131,9 @@ console.log(position1); // "1st"
 
 const position2 = formatNumber(2, { position: true, style: "rc" });
 console.log(position2); // "2e"
+```
+
+```ts
+const abbreviated = formatNumber(999_999, { abbreviation: true, decimals: 0 });
+console.log(abbreviated); // "1M"
 ```

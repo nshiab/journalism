@@ -8,7 +8,7 @@
 
 > **getSampleSizeProportion**(`populationSize`, `confidenceLevel`, `marginOfError`): `number`
 
-Defined in: [journalism-statistics/src/statistics/getSampleSizeProportion.ts:39](https://github.com/nshiab/journalism-statistics/blob/v1.5.9/src/statistics/getSampleSizeProportion.ts#L39)
+Defined in: [journalism-statistics/src/statistics/getSampleSizeProportion.ts:39](https://github.com/nshiab/journalism-statistics/blob/v1.5.13/src/statistics/getSampleSizeProportion.ts#L39)
 
 Calculates the required sample size for estimating a population proportion with a specified confidence level and margin of error.
 

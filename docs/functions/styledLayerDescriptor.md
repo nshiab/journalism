@@ -8,7 +8,7 @@
 
 > **styledLayerDescriptor**(`layer`, `colorScale`): `string`
 
-Defined in: [journalism-geo/src/geo/styledLayerDescriptor.ts:33](https://github.com/nshiab/journalism-geo/blob/v1.0.26/src/geo/styledLayerDescriptor.ts#L33)
+Defined in: [journalism-geo/src/geo/styledLayerDescriptor.ts:33](https://github.com/nshiab/journalism-geo/blob/v1.0.30/src/geo/styledLayerDescriptor.ts#L33)
 
 Generates an OpenGIS Styled Layer Descriptor (SLD) XML string, encoded for use in a URL. This function is particularly useful for dynamically styling Web Map Service (WMS) layers, allowing for custom color scales and visual representations of geospatial data directly through the WMS request.
 

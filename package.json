@@ -42,17 +42,17 @@
     "major": "npm version major"
   },
   "dependencies": {
-    "@nshiab/journalism-ai": "^3.0.0",
-    "@nshiab/journalism-climate": "^1.0.13",
-    "@nshiab/journalism-dataviz": "^1.0.27",
-    "@nshiab/journalism-extras": "^1.0.12",
-    "@nshiab/journalism-finance": "^2.0.3",
-    "@nshiab/journalism-format": "^1.1.12",
-    "@nshiab/journalism-geo": "^1.0.26",
-    "@nshiab/journalism-google": "^2.0.0",
-    "@nshiab/journalism-statistics": "^1.5.9",
-    "@nshiab/journalism-web": "^1.0.12",
-    "@nshiab/journalism-web-scraping": "^2.0.8"
+    "@nshiab/journalism-ai": "^3.0.11",
+    "@nshiab/journalism-climate": "^1.0.17",
+    "@nshiab/journalism-dataviz": "^1.0.32",
+    "@nshiab/journalism-extras": "^1.0.16",
+    "@nshiab/journalism-finance": "^2.0.8",
+    "@nshiab/journalism-format": "^1.1.16",
+    "@nshiab/journalism-geo": "^1.0.30",
+    "@nshiab/journalism-google": "^2.0.5",
+    "@nshiab/journalism-statistics": "^1.5.13",
+    "@nshiab/journalism-web": "^1.0.16",
+    "@nshiab/journalism-web-scraping": "^2.0.12"
   },
   "devDependencies": {
     "@types/node": "24.19.2",

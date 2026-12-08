@@ -8,7 +8,7 @@
 
 > **generateCirPath**(`startValue`, `a`, `b`, `sigma`, `years`, `periodsPerYear`): `number`[]
 
-Defined in: [journalism-statistics/src/statistics/generateCirPath.ts:35](https://github.com/nshiab/journalism-statistics/blob/v1.5.9/src/statistics/generateCirPath.ts#L35)
+Defined in: [journalism-statistics/src/statistics/generateCirPath.ts:35](https://github.com/nshiab/journalism-statistics/blob/v1.5.13/src/statistics/generateCirPath.ts#L35)
 
 Generates a path of values following the Cox-Ingersoll-Ross (CIR) model.
 

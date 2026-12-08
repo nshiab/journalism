@@ -8,7 +8,7 @@
 
 > **prettyDuration**(`start`, `options?`): `string`
 
-Defined in: [journalism-format/src/format/prettyDuration.ts:49](https://github.com/nshiab/journalism-format/blob/v1.1.12/src/format/prettyDuration.ts#L49)
+Defined in: [journalism-format/src/format/prettyDuration.ts:49](https://github.com/nshiab/journalism-format/blob/v1.1.16/src/format/prettyDuration.ts#L49)
 
 Formats a duration into a human-readable string, breaking it down into years, months, days, hours, minutes, seconds, and milliseconds. This function is useful for displaying elapsed time in a user-friendly format, such as for performance logging, task completion times, or general time tracking.
 

@@ -8,7 +8,7 @@
 
 > **performChiSquaredGoodnessOfFitTest**\<`T`\>(`data`, `categoryKey`, `observedKey`, `expectedKey`): `object`
 
-Defined in: [journalism-statistics/src/statistics/performChiSquaredGoodnessOfFitTest.ts:103](https://github.com/nshiab/journalism-statistics/blob/v1.5.9/src/statistics/performChiSquaredGoodnessOfFitTest.ts#L103)
+Defined in: [journalism-statistics/src/statistics/performChiSquaredGoodnessOfFitTest.ts:103](https://github.com/nshiab/journalism-statistics/blob/v1.5.13/src/statistics/performChiSquaredGoodnessOfFitTest.ts#L103)
 
 Performs a Chi-Squared goodness of fit test to determine if observed frequencies match expected frequencies.
 

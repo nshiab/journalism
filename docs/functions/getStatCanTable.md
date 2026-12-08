@@ -8,7 +8,7 @@
 
 > **getStatCanTable**(`pid`, `options?`): `Promise`\<`string` \| `Record`\<`string`, `string`\>[]\>
 
-Defined in: [journalism-web-scraping/src/web-scraping/getStatCanTable.ts:43](https://github.com/nshiab/journalism-web-scraping/blob/v2.0.8/src/web-scraping/getStatCanTable.ts#L43)
+Defined in: [journalism-web-scraping/src/web-scraping/getStatCanTable.ts:43](https://github.com/nshiab/journalism-web-scraping/blob/v2.0.12/src/web-scraping/getStatCanTable.ts#L43)
 
 Retrieves tabular data from Statistics Canada's website using a provided Product ID (PID). This function automates the process of fetching, unzipping, and parsing the CSV data directly from StatCan's API, making it easy to integrate official Canadian statistics into applications or analyses.
 

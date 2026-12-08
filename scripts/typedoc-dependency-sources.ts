@@ -1,12 +1,13 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { Converter, DeclarationReflection, SignatureReflection, type Application } from "typedoc";
 import ts from "typescript";
 
-// Bundled declarations retain source-file regions, but npm packages have no Git
-// checkout. Resolve their declarations against the shipped TypeScript source.
+// npm packages have no Git checkout. Resolve their declarations against the
+// shipped TypeScript source, with or without source-file regions in the bundle.
 export function load(app: Application) {
   const files = new Map<string, { text: string; locations: ReturnType<typeof namedLocations> }>();
+  const sourceFiles = new Map<string, string[]>();
   function readSource(path: string) {
     let file = files.get(path);
     if (!file) {
@@ -18,6 +19,16 @@ export function load(app: Application) {
       files.set(path, file);
     }
     return file;
+  }
+  function listSources(root: string) {
+    let paths = sourceFiles.get(root);
+    if (!paths) {
+      paths = readdirSync(join(root, "src"), { encoding: "utf8", recursive: true })
+        .filter((path) => path.endsWith(".ts"))
+        .map((path) => `src/${path.replaceAll("\\", "/")}`);
+      sourceFiles.set(root, paths);
+    }
+    return paths;
   }
   const updated = new WeakSet<object>();
   const cache = new Map<string, { fileName: string; line: number; url: string }>();
@@ -38,15 +49,23 @@ export function load(app: Application) {
           const declaration = readSource(source.fullFileName);
           const before = declaration.text.split("\n").slice(0, source.line).join("\n");
           const region = [...before.matchAll(/^\/\/#region (src\/.+)\.d\.ts$/gm)].at(-1);
-          if (!region) throw new Error(`Missing source region for ${key}`);
-          const fileName = `${region[1]}.ts`;
           const names = declaration.locations.find(
             (entry) => entry.line === source.line && entry.character === source.character,
           )?.names;
-          const original = readSource(join(root, fileName)).locations.find(
-            (entry) => entry.names === names,
-          );
-          if (!original) throw new Error(`Cannot locate original declaration for ${key}`);
+          if (!names) throw new Error(`Cannot identify bundled declaration for ${key}`);
+          const paths = region ? [`${region[1]}.ts`] : listSources(root);
+          const originals = paths.flatMap((fileName) => {
+            const original = readSource(join(root, fileName)).locations.find(
+              (entry) => entry.names === names,
+            );
+            return original ? [{ fileName, line: original.line }] : [];
+          });
+          if (originals.length !== 1) {
+            throw new Error(
+              `Expected one source declaration for ${names} at ${key}, found ${originals.length}`,
+            );
+          }
+          const [{ fileName, line }] = originals;
           const metadata: unknown = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
           if (
             !metadata ||
@@ -58,8 +77,8 @@ export function load(app: Application) {
           }
           resolved = {
             fileName: `${repository}/${fileName}`,
-            line: original.line,
-            url: `https://github.com/nshiab/${repository}/blob/v${metadata.version}/${fileName}#L${original.line}`,
+            line,
+            url: `https://github.com/nshiab/${repository}/blob/v${metadata.version}/${fileName}#L${line}`,
           };
           cache.set(key, resolved);
         }

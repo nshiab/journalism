@@ -8,9 +8,11 @@
 
 > **getGeoTiffDetails**(`path`): `Promise`\<\{ `bbox`: `number`[]; `bboxHeight`: `number`; `bboxWidth`: `number`; `image`: `GeoTIFFImage`; `pixelHeight`: `number`; `pixelWidth`: `number`; \}\>
 
-Defined in: [journalism-geo/src/geo/getGeoTiffDetails.ts:25](https://github.com/nshiab/journalism-geo/blob/v1.0.26/src/geo/getGeoTiffDetails.ts#L25)
+Defined in: [journalism-geo/src/geo/getGeoTiffDetails.ts:29](https://github.com/nshiab/journalism-geo/blob/v1.0.30/src/geo/getGeoTiffDetails.ts#L29)
 
 Extracts detailed information from a GeoTIFF file, which can then be used with the `getGeoTiffValues` function.
+The image reads pixels from disk on demand. Keep the source file at its original
+location and unchanged until you finish reading pixels.
 
 ## Parameters
 
@@ -18,7 +20,7 @@ Extracts detailed information from a GeoTIFF file, which can then be used with t
 
 `string`
 
-The absolute path to the GeoTIFF file.
+Path to the GeoTIFF file. Relative paths are resolved when called.
 
 ## Returns
 

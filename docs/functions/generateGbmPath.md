@@ -8,7 +8,7 @@
 
 > **generateGbmPath**(`startValue`, `mu`, `sigma`, `years`, `periodsPerYear`): `number`[]
 
-Defined in: [journalism-statistics/src/statistics/generateGbmPath.ts:38](https://github.com/nshiab/journalism-statistics/blob/v1.5.9/src/statistics/generateGbmPath.ts#L38)
+Defined in: [journalism-statistics/src/statistics/generateGbmPath.ts:38](https://github.com/nshiab/journalism-statistics/blob/v1.5.13/src/statistics/generateGbmPath.ts#L38)
 
 Generates a simulated path for an asset using the Geometric Brownian Motion (GBM) model.
 

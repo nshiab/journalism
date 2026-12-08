@@ -8,7 +8,7 @@
 
 > **printTable**(`data`, `options?`): `void`
 
-Defined in: [journalism-format/src/format/printTable.ts:39](https://github.com/nshiab/journalism-format/blob/v1.1.12/src/format/printTable.ts#L39)
+Defined in: [journalism-format/src/format/printTable.ts:39](https://github.com/nshiab/journalism-format/blob/v1.1.16/src/format/printTable.ts#L39)
 
 Prints a formatted table to the console with support for word wrapping within cells.
 Unlike console.table(), this function properly handles multi-line content within cells,

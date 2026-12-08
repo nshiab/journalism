@@ -8,7 +8,7 @@
 
 > **mortgageMaxAmount**(`annualIncome`, `downPayment`, `rate`, `options?`): `object`
 
-Defined in: [journalism-finance/src/finance/mortgageMaxAmount.ts:77](https://github.com/nshiab/journalism-finance/blob/v2.0.3/src/finance/mortgageMaxAmount.ts#L77)
+Defined in: [journalism-finance/src/finance/mortgageMaxAmount.ts:77](https://github.com/nshiab/journalism-finance/blob/v2.0.8/src/finance/mortgageMaxAmount.ts#L77)
 
 Calculates the maximum affordable property purchase price and the corresponding mortgage amount a borrower can qualify for, based on their annual income, down payment, and current mortgage interest rates. This function is designed to simulate mortgage qualification criteria, taking into account various financial factors and debt service ratios.
 

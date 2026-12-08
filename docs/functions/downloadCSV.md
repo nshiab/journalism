@@ -8,7 +8,7 @@
 
 > **downloadCSV**(`data`, `filename`): `void`
 
-Defined in: [journalism-web/src/web/downloadCsv.ts:28](https://github.com/nshiab/journalism-web/blob/v1.0.12/src/web/downloadCsv.ts#L28)
+Defined in: [journalism-web/src/web/downloadCsv.ts:28](https://github.com/nshiab/journalism-web/blob/v1.0.16/src/web/downloadCsv.ts#L28)
 
 Triggers a download of the provided data as a CSV (Comma Separated Values) file directly in the user's browser. This function is designed for client-side use, allowing web applications to generate and offer data exports without requiring server-side processing.
 

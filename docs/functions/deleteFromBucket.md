@@ -8,7 +8,7 @@
 
 > **deleteFromBucket**(`destination`, `options?`): `Promise`\<`void`\>
 
-Defined in: [journalism-google/src/google/deleteFromBucket.ts:38](https://github.com/nshiab/journalism-google/blob/v2.0.0/src/google/deleteFromBucket.ts#L38)
+Defined in: [journalism-google/src/google/deleteFromBucket.ts:39](https://github.com/nshiab/journalism-google/blob/v2.0.5/src/google/deleteFromBucket.ts#L39)
 
 Deletes a specified file from a Google Cloud Storage (GCS) bucket.
 
@@ -33,6 +33,12 @@ Optional configuration for the deletion operation.
 `string`
 
 The name of the Google Cloud Storage bucket. If not provided, it defaults to the `BUCKET_NAME` environment variable.
+
+#### credentials?
+
+`string` \| \{ `email`: `string`; `privateKey`: `string`; \}
+
+A service-account JSON file path or the service-account email and private key.
 
 #### project?
 

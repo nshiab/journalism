@@ -10,11 +10,12 @@
 
 > **getSheetData**(`sheetUrl`, `options`): `Promise`\<`string`\>
 
-Defined in: [journalism-google/src/google/getSheetData.ts:62](https://github.com/nshiab/journalism-google/blob/v2.0.0/src/google/getSheetData.ts#L62)
+Defined in: [journalism-google/src/google/getSheetData.ts:64](https://github.com/nshiab/journalism-google/blob/v2.0.5/src/google/getSheetData.ts#L64)
 
 Retrieves data from a Google Sheet.
 
-By default, this function attempts to authenticate using environment variables (`GOOGLE_PRIVATE_KEY` for the API key and `GOOGLE_SERVICE_ACCOUNT_EMAIL` for the service account email). Alternatively, you can use `GOOGLE_APPLICATION_CREDENTIALS` pointing to a service account JSON file. For detailed instructions on setting up credentials, refer to the `node-google-spreadsheet` authentication guide: [https://theoephraim.github.io/node-google-spreadsheet/#/guides/authentication](https://theoephraim.github.io/node-google-spreadsheet/#/guides/authentication).
+Pass `options.credentials` to choose a service account for this call. By default, the function reads the service-account file configured through `GOOGLE_APPLICATION_CREDENTIALS` or uses `GOOGLE_SERVICE_ACCOUNT_EMAIL` and `GOOGLE_PRIVATE_KEY`.
+See the [node-google-spreadsheet authentication guide](https://theoephraim.github.io/node-google-spreadsheet/#/guides/authentication) for service-account setup instructions.
 
 ### Parameters
 
@@ -39,6 +40,12 @@ Name of the environment variable containing the service-account email. Defaults 
 `string`
 
 Name of the environment variable containing the service-account private key. Defaults to `GOOGLE_PRIVATE_KEY`.
+
+##### credentials?
+
+`string` \| \{ `email`: `string`; `privateKey`: `string`; \}
+
+A service-account JSON file path or the service-account email and private key.
 
 ##### csv
 
@@ -108,11 +115,12 @@ console.log(dataWithCustomCredentials);
 
 > **getSheetData**(`sheetUrl`, `options?`): `Promise`\<`Record`\<`string`, `string`\>[]\>
 
-Defined in: [journalism-google/src/google/getSheetData.ts:62](https://github.com/nshiab/journalism-google/blob/v2.0.0/src/google/getSheetData.ts#L62)
+Defined in: [journalism-google/src/google/getSheetData.ts:64](https://github.com/nshiab/journalism-google/blob/v2.0.5/src/google/getSheetData.ts#L64)
 
 Retrieves data from a Google Sheet.
 
-By default, this function attempts to authenticate using environment variables (`GOOGLE_PRIVATE_KEY` for the API key and `GOOGLE_SERVICE_ACCOUNT_EMAIL` for the service account email). Alternatively, you can use `GOOGLE_APPLICATION_CREDENTIALS` pointing to a service account JSON file. For detailed instructions on setting up credentials, refer to the `node-google-spreadsheet` authentication guide: [https://theoephraim.github.io/node-google-spreadsheet/#/guides/authentication](https://theoephraim.github.io/node-google-spreadsheet/#/guides/authentication).
+Pass `options.credentials` to choose a service account for this call. By default, the function reads the service-account file configured through `GOOGLE_APPLICATION_CREDENTIALS` or uses `GOOGLE_SERVICE_ACCOUNT_EMAIL` and `GOOGLE_PRIVATE_KEY`.
+See the [node-google-spreadsheet authentication guide](https://theoephraim.github.io/node-google-spreadsheet/#/guides/authentication) for service-account setup instructions.
 
 ### Parameters
 
@@ -137,6 +145,12 @@ Name of the environment variable containing the service-account email. Defaults 
 `string`
 
 Name of the environment variable containing the service-account private key. Defaults to `GOOGLE_PRIVATE_KEY`.
+
+##### credentials?
+
+`string` \| \{ `email`: `string`; `privateKey`: `string`; \}
+
+A service-account JSON file path or the service-account email and private key.
 
 ##### csv?
 

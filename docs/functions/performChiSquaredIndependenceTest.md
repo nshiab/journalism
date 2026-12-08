@@ -8,7 +8,7 @@
 
 > **performChiSquaredIndependenceTest**\<`T`\>(`data`, `firstVariableKey`, `secondVariableKey`, `countKey`): `object`
 
-Defined in: [journalism-statistics/src/statistics/performChiSquaredIndependenceTest.ts:81](https://github.com/nshiab/journalism-statistics/blob/v1.5.9/src/statistics/performChiSquaredIndependenceTest.ts#L81)
+Defined in: [journalism-statistics/src/statistics/performChiSquaredIndependenceTest.ts:81](https://github.com/nshiab/journalism-statistics/blob/v1.5.13/src/statistics/performChiSquaredIndependenceTest.ts#L81)
 
 Performs a Chi-Squared independence test to determine if two categorical variables are statistically independent or associated.
 

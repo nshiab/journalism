@@ -8,16 +8,15 @@
 
 > **openSpreadsheet**(`spreadsheetUrl`, `options?`): `Promise`\<\{ `sheetId?`: `number`; `spreadsheet`: `GoogleSpreadsheet`; \}\>
 
-Defined in: [journalism-google/src/google/openSpreadsheet.ts:59](https://github.com/nshiab/journalism-google/blob/v2.0.0/src/google/openSpreadsheet.ts#L59)
+Defined in: [journalism-google/src/google/openSpreadsheet.ts:65](https://github.com/nshiab/journalism-google/blob/v2.0.5/src/google/openSpreadsheet.ts#L65)
 
 Opens a Google spreadsheet and returns its loaded representation. When the
 URL identifies a specific tab with a `gid`, that ID is also returned as
 `sheetId`; otherwise, `sheetId` is undefined.
 
-By default, authentication uses `GOOGLE_SERVICE_ACCOUNT_EMAIL` and
-`GOOGLE_PRIVATE_KEY`. Alternatively, `GOOGLE_APPLICATION_CREDENTIALS` can
-point to a service-account JSON file. Credentials passed through
-`options.credentials` take precedence over both environment-based methods.
+`options.credentials` takes precedence over a service-account JSON file
+configured through `GOOGLE_APPLICATION_CREDENTIALS` and the
+`GOOGLE_SERVICE_ACCOUNT_EMAIL` and `GOOGLE_PRIVATE_KEY` environment variables.
 The service account must have access to the spreadsheet.
 
 To learn what you can do with the returned `spreadsheet`, refer to the
@@ -54,17 +53,9 @@ service-account private key. Defaults to `GOOGLE_PRIVATE_KEY`.
 
 #### credentials?
 
-\{ `email`: `string`; `privateKey`: `string`; \}
+`string` \| \{ `email`: `string`; `privateKey`: `string`; \}
 
-Explicit Google service-account credentials.
-
-#### credentials.email
-
-`string`
-
-#### credentials.privateKey
-
-`string`
+A service-account JSON file path or the service-account email and private key.
 
 ## Returns
 
@@ -92,6 +83,14 @@ const { spreadsheet } = await openSpreadsheet(spreadsheetUrl, {
     email: "service-account@project.iam.gserviceaccount.com",
     privateKey: "-----BEGIN PRIVATE KEY-----\n...\n-----END PRIVATE KEY-----\n",
   },
+});
+```
+
+**Open a spreadsheet using a service-account JSON file for this call.**
+
+```ts
+const { spreadsheet } = await openSpreadsheet(spreadsheetUrl, {
+  credentials: "./sheets-service-account.json",
 });
 ```
 

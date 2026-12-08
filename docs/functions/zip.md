@@ -8,7 +8,7 @@
 
 > **zip**(`files`, `zipFile`): `void`
 
-Defined in: [journalism-extras/src/extras/zip.ts:24](https://github.com/nshiab/journalism-extras/blob/v1.0.12/src/extras/zip.ts#L24)
+Defined in: [journalism-extras/src/extras/zip.ts:24](https://github.com/nshiab/journalism-extras/blob/v1.0.16/src/extras/zip.ts#L24)
 
 Compresses one or more files or an entire folder into a single zip archive. This function is useful for bundling multiple assets, preparing data for transfer, or creating backups.
 

@@ -78,33 +78,49 @@ Combined API reference for `@nshiab/journalism` and `@nshiab/journalism/web`.
 
 ### askGemini()
 
-> **askGemini**\<`TResponse`\>(`prompt`, `options?`): `Promise`\<\{ `durationMs`: `number`; `estimatedCost`: `number` \| `null`; `files`: `object`[]; `fromCache`: `boolean`; `model`: `string`; `outputTokenCount`: `number`; `prompt`: `string`; `promptTokenCount`: `number`; `response`: `TResponse`; `safetyEnabled`: `boolean`; `systemPrompt`: `string` \| `null`; `thinkingLevel`: `"minimal"` \| `"low"` \| `"medium"` \| `"high"` \| `null`; `thoughts`: `string` \| `null`; `thoughtsTokenCount`: `number`; `tokensPerSecond`: `number` \| `null`; `totalTokens`: `number`; `webSearch`: `boolean`; \}\>
+> **askGemini**\<`ResponseValue`\>(`prompt`, `options?`): `Promise`\<\{ `durationMs`: `number`; `estimatedCost`: `number` \| `null`; `files`: `object`[]; `fromCache`: `boolean`; `model`: `string`; `outputTokenCount`: `number`; `prompt`: `string`; `promptTokenCount`: `number`; `response`: `ResponseValue`; `safetyEnabled`: `boolean`; `systemPrompt`: `string` \| `null`; `thinkingLevel`: `"minimal"` \| `"low"` \| `"medium"` \| `"high"` \| `null`; `thoughts`: `string` \| `null`; `thoughtsTokenCount`: `number`; `tokensPerSecond`: `number` \| `null`; `totalTokens`: `number`; `webSearch`: `boolean`; \}\>
 
-Defined in: [journalism-ai/src/ai/askGemini.ts:178](https://github.com/nshiab/journalism-ai/blob/v3.0.0/src/ai/askGemini.ts#L178)
+Defined in: [journalism-ai/src/ai/askGemini.ts:182](https://github.com/nshiab/journalism-ai/blob/v3.0.11/src/ai/askGemini.ts#L182)
 
 Interacts with Google's Gemini models to perform a wide range of tasks,
 from answering questions to analyzing multimedia content.
 
 **Authentication**: set `AI_KEY` (API key) or `AI_PROJECT` + `AI_LOCATION`
 (Vertex AI) environment variables, or pass credentials directly via options.
+The Gemini Developer API defaults to `v1`.
 
-**Caching**: responses are persisted in `.journalism-cache` by default. Set
-`cache: false` to disable caching.
+**Caching**: the original model response is saved in `.journalism-cache`
+before `processResponse` runs. The callback also runs on cache hits. If it
+throws or rejects, the error propagates and the original response stays cached.
+Explicit Vertex AI service accounts use separate cache entries per account and deployment.
+Set `cache: false` to disable caching.
 
-**File handling**: pass files via `files: [{ path, type }]`. Local paths and
-`gs://` GCS URLs are both supported for images, audio, video, PDF, and text.
+**File handling**: pass files via `files: [{ path, type }]`. Attach local files,
+`gs://` Cloud Storage URIs, or publicly accessible HTTP(S) URLs. Use
+`type: "video"` for YouTube URLs. For YouTube URLs and other video files,
+you can set `videoMetadata` with `startOffset`, `endOffset`, and `fps`.
 
 **Web Search Grounding**: set `webSearch: true` to let the model search the
 web in real time (extra API cost).
+
+**Cost estimates**: `estimatedCost` uses regular global USD list rates for
+supported models, including for reasoning tokens. Those rates apply to the
+estimate during promotions. Cached responses retain their original estimate.
+
+Thinking defaults to `"low"` when neither thinking option is supplied.
+If the call fails with a thinking configuration error, pass a supported
+`thinkingLevel` or `thinkingBudget` for your model.
 
 Safety filters are on by default (`true`) but off when using Vertex AI
 (`false`); override with `safetyEnabled`.
 
 #### Type Parameters
 
-##### TResponse
+##### ResponseValue
 
-`TResponse` = `unknown`
+`ResponseValue` = `unknown`
+
+The type of `result.response`. Inferred from `processResponse` when provided and defaults to `unknown`.
 
 #### Parameters
 
@@ -126,19 +142,27 @@ API key; defaults to `AI_KEY` env var.
 
 `boolean`
 
-Cache the response in `.journalism-cache`. Defaults to `true`.
+Cache the original model response before calling `processResponse`. Defaults to true.
+
+###### credentials?
+
+`string` \| \{ `email`: `string`; `privateKey`: `string`; \}
+
+Selects Vertex AI using a service-account JSON file path or email and private key.
+Requires a project and location, either in the options or in the environment.
+Cannot be combined with `apiKey` or `vertex: false`.
 
 ###### files?
 
 `object`[]
 
-Files to send alongside the prompt, in order. Each entry has a `path` (local path or `gs://` URL) and a `type` (`"image"`, `"video"`, `"audio"`, `"pdf"`, or `"text"`). All files are appended as separate content parts after the prompt.
+Files to send alongside the prompt, in order. Each entry has a `path` (local path, `gs://` URI, or HTTP(S) URL) and a `type` (`"image"`, `"video"`, `"audio"`, `"pdf"`, or `"text"`). For YouTube URLs and other video files, you can set `videoMetadata` with `startOffset`, `endOffset`, and `fps`. All files are appended as separate content parts after the prompt.
 
 ###### geminiParameters?
 
 `Partial`\<`GenerateContentParameters`\>
 
-Extra params merged into `generateContent`.
+Extra params merged into `generateContent` and included in the cache key. Requests with a custom fetch implementation or callable tools bypass the cache.
 
 ###### location?
 
@@ -154,9 +178,9 @@ Model name; defaults to `AI_MODEL` env var.
 
 ###### processResponse?
 
-(`response`) => `TResponse` \| `Promise`\<`TResponse`\>
+(`response`) => `ResponseValue` \| `Promise`\<`ResponseValue`\>
 
-Transform or validate the response before returning it; rejected cached responses are removed.
+Transform or validate the model response on every call, including cache hits. Callback failures leave the original response cached.
 
 ###### project?
 
@@ -168,7 +192,15 @@ GCP project ID; defaults to `AI_PROJECT` env var.
 
 `boolean`
 
-Override safety filter defaults.
+Override safety filter defaults; this library requires `true` with API-key authentication.
+
+###### scheduleRequest?
+
+(`send`) => `Promise`\<`Response`\>
+
+Schedules each model HTTP attempt after request preparation and authentication.
+Call the supplied function to send the request and return its response.
+Cache hits bypass the scheduler. The SDK's HTTP timeout includes time waiting to send.
 
 ###### schemaJson?
 
@@ -192,13 +224,13 @@ Sampling temperature sent to Gemini.
 
 `number`
 
-Reasoning token budget. Use `0` to disable thinking, `-1` for a dynamic budget, or a positive number for a fixed budget. Ignored when `thinkingLevel` is provided.
+Reasoning token budget for models that accept budgets. Use `0` to disable thinking where supported, `-1` for a dynamic budget, or a positive number for a fixed budget. An explicit `thinkingLevel` takes precedence.
 
 ###### thinkingLevel?
 
 `"minimal"` \| `"low"` \| `"medium"` \| `"high"`
 
-Thinking level: "minimal" | "low" | "medium" | "high".
+Use `"minimal"`, `"low"`, `"medium"`, or `"high"` as supported by the model. Defaults to `"low"` when no budget is supplied. Set a level explicitly to request thought summaries.
 
 ###### vertex?
 
@@ -214,7 +246,7 @@ Enable web search grounding (extra cost).
 
 #### Returns
 
-`Promise`\<\{ `durationMs`: `number`; `estimatedCost`: `number` \| `null`; `files`: `object`[]; `fromCache`: `boolean`; `model`: `string`; `outputTokenCount`: `number`; `prompt`: `string`; `promptTokenCount`: `number`; `response`: `TResponse`; `safetyEnabled`: `boolean`; `systemPrompt`: `string` \| `null`; `thinkingLevel`: `"minimal"` \| `"low"` \| `"medium"` \| `"high"` \| `null`; `thoughts`: `string` \| `null`; `thoughtsTokenCount`: `number`; `tokensPerSecond`: `number` \| `null`; `totalTokens`: `number`; `webSearch`: `boolean`; \}\>
+`Promise`\<\{ `durationMs`: `number`; `estimatedCost`: `number` \| `null`; `files`: `object`[]; `fromCache`: `boolean`; `model`: `string`; `outputTokenCount`: `number`; `prompt`: `string`; `promptTokenCount`: `number`; `response`: `ResponseValue`; `safetyEnabled`: `boolean`; `systemPrompt`: `string` \| `null`; `thinkingLevel`: `"minimal"` \| `"low"` \| `"medium"` \| `"high"` \| `null`; `thoughts`: `string` \| `null`; `thoughtsTokenCount`: `number`; `tokensPerSecond`: `number` \| `null`; `totalTokens`: `number`; `webSearch`: `boolean`; \}\>
 
 #### Examples
 
@@ -233,8 +265,10 @@ const response = await askGemini("What is the capital of France?", {
 // Vertex AI.
 const vertexResponse = await askGemini("What is the capital of France?", {
   vertex: true,
+  model: "gemini-3.5-flash",
   project: "your_project_id",
   location: "us-central1",
+  credentials: "./vertex-service-account.json",
 });
 ```
 
@@ -271,10 +305,33 @@ const result = await askGemini("Summarize this document.", {
 ```
 
 ```ts
+// Analyze the first five seconds of a public YouTube video.
+// At 0.5 fps, Gemini samples one frame every two seconds.
+const result = await askGemini("Describe what happens in this clip.", {
+  files: [{
+    path: "https://www.youtube.com/watch?v=0cBh_LwbkfE",
+    type: "video",
+    videoMetadata: { startOffset: "0s", endOffset: "5s", fps: 0.5 },
+  }],
+});
+console.log(result.response);
+```
+
+```ts
 // Access token usage and estimated cost directly from the response.
 const result = await askGemini("What is the capital of France?");
 console.log(result.response); // "Paris"
 console.log(`${result.totalTokens} tokens, $${result.estimatedCost}`);
+```
+
+```ts
+const result = await askGemini("Summarize these notes.", {
+  scheduleRequest: async (send) => {
+    await new Promise((resolve) => setTimeout(resolve, 250));
+    return send();
+  },
+});
+console.log(result.response);
 ```
 
 ***
@@ -283,15 +340,21 @@ console.log(`${result.totalTokens} tokens, $${result.estimatedCost}`);
 
 > **askGeminiPool**\<`TResponse`\>(`requests`, `poolSize`, `poolOptions?`): `Promise`\<\{ `errors`: `object`[]; `results`: `object`[]; \}\>
 
-Defined in: [journalism-ai/src/ai/askGeminiPool.ts:163](https://github.com/nshiab/journalism-ai/blob/v3.0.0/src/ai/askGeminiPool.ts#L163)
+Defined in: [journalism-ai/src/ai/askGeminiPool.ts:146](https://github.com/nshiab/journalism-ai/blob/v3.0.11/src/ai/askGeminiPool.ts#L146)
 
 Processes multiple Gemini requests concurrently using a pool of workers. This function wraps [askGemini](#askgemini) and manages parallel execution, retries, progress logging, and error handling for batch operations.
 
 Each request in the array is processed by a worker from the pool. The pool size controls how many requests run simultaneously. Results and errors are returned separately, sorted by their original index, making it easy to match outputs back to inputs.
 
-**Caching**: each request uses [askGemini](#askgemini)'s default caching behavior, so
-responses are persisted in `.journalism-cache` by default. Set
-`options.cache: false` on an individual request to disable caching for it.
+**Caching**: the original model response is cached before `processResponse`
+runs. When the pool retries a callback failure, it runs the callback again
+on the cached response. Set `options.cache: false` on a request to call the
+provider again on every retry.
+
+**Thinking** defaults to `"low"` for each request. To override it, set a
+supported `thinkingLevel` or `thinkingBudget` in that request's `options`.
+A rejected setting follows the pool's retry policy. If the request ultimately
+fails, its error appears in `errors`.
 
 #### Type Parameters
 
@@ -345,7 +408,7 @@ A function that receives the error and returns whether the request should be ret
 
 `Promise`\<\{ `errors`: `object`[]; `results`: `object`[]; \}\>
 
-A Promise that resolves to an object with `results` (successful responses with their index and request) and `errors` (failed requests with their index, request, and error), both sorted by original index.
+A Promise that resolves to an object with `results` (successful responses with their index and request) and `errors` (failed requests with their index, request, and error), both sorted by original index. Returned requests omit any service-account `credentials`.
 
 #### Examples
 
@@ -444,7 +507,7 @@ for (const r of results) {
 
 > **askOllama**\<`TResponse`\>(`prompt`, `options?`): `Promise`\<\{ `contextWindow`: `number` \| `null`; `durationMs`: `number`; `files`: `object`[]; `fromCache`: `boolean`; `model`: `string`; `outputTokenCount`: `number`; `prompt`: `string`; `promptTokenCount`: `number`; `response`: `TResponse`; `systemPrompt`: `string` \| `null`; `temperature`: `number`; `thinkingLevel`: `boolean` \| `"low"` \| `"medium"` \| `"high"` \| `null`; `thoughts`: `string` \| `null`; `tokensPerSecond`: `number` \| `null`; `totalTokens`: `number`; \}\>
 
-Defined in: [journalism-ai/src/ai/askOllama.ts:143](https://github.com/nshiab/journalism-ai/blob/v3.0.0/src/ai/askOllama.ts#L143)
+Defined in: [journalism-ai/src/ai/askOllama.ts:107](https://github.com/nshiab/journalism-ai/blob/v3.0.11/src/ai/askOllama.ts#L107)
 
 Interacts with a local Ollama model to perform a wide range of tasks.
 
@@ -457,8 +520,10 @@ non-default host.
 **File handling**: pass local files via `files: [{ path, type }]`. Only `"image"`
 and `"text"` types are supported for now.
 
-**Caching**: responses are persisted in `.journalism-cache` by default. Set
-`cache: false` to disable caching.
+**Caching**: the original model response is saved in `.journalism-cache`
+before `processResponse` runs. The callback also runs on cache hits. If it
+throws or rejects, the error propagates and the original response stays cached.
+Set `cache: false` to disable caching.
 
 Temperature defaults to 0 for deterministic responses.
 
@@ -482,7 +547,7 @@ The primary text prompt.
 
 `boolean`
 
-Cache the response in `.journalism-cache`. Defaults to `true`.
+Cache the original model response. Defaults to true.
 
 ###### contextWindow?
 
@@ -518,7 +583,7 @@ Extra params merged into `client.chat`.
 
 (`response`) => `TResponse` \| `Promise`\<`TResponse`\>
 
-Transform or validate the response before returning it; rejected cached responses are removed.
+Transform or validate the response on every call, including cache hits. Callback failures leave the original response cached.
 
 ###### schemaJson?
 
@@ -601,7 +666,7 @@ console.log(`${result.totalTokens} tokens in ${result.durationMs}ms`);
 
 > **getEmbedding**(`text`, `options?`): `Promise`\<`number`[]\>
 
-Defined in: [journalism-ai/src/ai/getEmbedding.ts:103](https://github.com/nshiab/journalism-ai/blob/v3.0.0/src/ai/getEmbedding.ts#L103)
+Defined in: [journalism-ai/src/ai/getEmbedding.ts:107](https://github.com/nshiab/journalism-ai/blob/v3.0.11/src/ai/getEmbedding.ts#L107)
 
 Generates a numerical embedding (vector representation) for a given text string. Embeddings are crucial for various natural language processing (NLP) tasks, including semantic search, text classification, clustering, and anomaly detection, as they allow text to be processed and compared mathematically.
 
@@ -609,17 +674,19 @@ This function supports both Google's Gemini AI models and local models running w
 
 **Authentication**:
 With no explicit provider, credentials, model information, and provider selection come from environment variables (`AI_KEY`, `AI_PROJECT`, `AI_LOCATION`, `AI_EMBEDDINGS_MODEL`, `AI_EMBEDDINGS_PROVIDER`). Providerless options intentionally contain only fields shared by every provider.
+The Gemini Developer API defaults to `v1`.
 
 **Local Models**:
 To use a local model with Ollama, pass `provider: "ollama"`, or set `AI_EMBEDDINGS_PROVIDER=ollama` (the legacy `OLLAMA` environment variable is also supported), and ensure Ollama is running. A custom `Ollama` client can be passed in the provider-specific `ollama` option.
 
 **Caching**:
-Responses are cached by default in a local `.journalism-cache` directory. If the same request is made again, the cached response will be returned, avoiding redundant API calls. Set `cache` to `false` to disable caching. Remember to add `.journalism-cache` to your `.gitignore` file.
+Responses are cached by default in a local `.journalism-cache` directory. If the same request is made again, the cached response will be returned, avoiding redundant API calls. Explicit Vertex AI service accounts use separate cache entries per account and deployment. Set `cache` to `false` to disable caching. Remember to add `.journalism-cache` to your `.gitignore` file.
 
 **Options:**
 - `provider`: Explicitly selects Gemini/Vertex or Ollama. When omitted, `AI_EMBEDDINGS_PROVIDER` is used, then the legacy `OLLAMA` fallback, then Gemini.
 - `model`: The specific embedding model to use (e.g., 'text-embedding-004'). Defaults to the `AI_EMBEDDINGS_MODEL` environment variable.
 - `apiKey`: Your Gemini API or Vertex Express Mode API key. Defaults to the `AI_KEY` environment variable.
+- `credentials`: For Vertex AI with `provider: "gemini"` and `vertex: true`, pass a service-account JSON file path or an object with `email` and `privateKey`. Requires a project and location and cannot be combined with `apiKey`.
 - `vertex`: If `true`, explicitly selects the Vertex AI backend for the Google provider.
 - `project`: Your Google Cloud project ID for Vertex AI. Defaults to the `AI_PROJECT` environment variable.
 - `location`: The Google Cloud location for your Vertex AI project. Defaults to the `AI_LOCATION` environment variable.
@@ -639,13 +706,13 @@ The input text string for which to generate the embedding.
 
 ##### options?
 
-\{ `apiKey?`: `undefined`; `beforeRequest?`: () => `void` \| `Promise`\<`void`\>; `cache?`: `boolean`; `contextWindow?`: `undefined`; `location?`: `undefined`; `model?`: `string`; `ollama?`: `undefined`; `project?`: `undefined`; `provider?`: `undefined`; `verbose?`: `boolean`; `vertex?`: `undefined`; \} \| \{ `apiKey?`: `string`; `beforeRequest?`: () => `void` \| `Promise`\<`void`\>; `cache?`: `boolean`; `contextWindow?`: `undefined`; `location?`: `undefined`; `model?`: `string`; `ollama?`: `undefined`; `project?`: `undefined`; `provider`: `"gemini"`; `verbose?`: `boolean`; `vertex?`: `false`; \} \| \{ `apiKey?`: `string`; `beforeRequest?`: () => `void` \| `Promise`\<`void`\>; `cache?`: `boolean`; `contextWindow?`: `undefined`; `location?`: `string`; `model?`: `string`; `ollama?`: `undefined`; `project?`: `string`; `provider`: `"gemini"`; `verbose?`: `boolean`; `vertex`: `true`; \} \| \{ `apiKey?`: `undefined`; `beforeRequest?`: () => `void` \| `Promise`\<`void`\>; `cache?`: `boolean`; `contextWindow?`: `number`; `location?`: `undefined`; `model?`: `string`; `ollama?`: \{ `embeddingEndpoint?`: `string`; `embed`(`request`): `Promise`\<\{ `embeddings`: `number`[][]; \}\>; \}; `project?`: `undefined`; `provider`: `"ollama"`; `verbose?`: `boolean`; `vertex?`: `undefined`; \}
+\{ `apiKey?`: `undefined`; `beforeRequest?`: () => `void` \| `Promise`\<`void`\>; `cache?`: `boolean`; `contextWindow?`: `undefined`; `credentials?`: `undefined`; `location?`: `undefined`; `model?`: `string`; `ollama?`: `undefined`; `project?`: `undefined`; `provider?`: `undefined`; `verbose?`: `boolean`; `vertex?`: `undefined`; \} \| \{ `apiKey?`: `string`; `beforeRequest?`: () => `void` \| `Promise`\<`void`\>; `cache?`: `boolean`; `contextWindow?`: `undefined`; `credentials?`: `undefined`; `location?`: `undefined`; `model?`: `string`; `ollama?`: `undefined`; `project?`: `undefined`; `provider`: `"gemini"`; `verbose?`: `boolean`; `vertex?`: `false`; \} \| \{ `apiKey?`: `string`; `beforeRequest?`: () => `void` \| `Promise`\<`void`\>; `cache?`: `boolean`; `contextWindow?`: `undefined`; `credentials?`: `string` \| \{ `email`: `string`; `privateKey`: `string`; \}; `location?`: `string`; `model?`: `string`; `ollama?`: `undefined`; `project?`: `string`; `provider`: `"gemini"`; `verbose?`: `boolean`; `vertex`: `true`; \} \| \{ `apiKey?`: `undefined`; `beforeRequest?`: () => `void` \| `Promise`\<`void`\>; `cache?`: `boolean`; `contextWindow?`: `number`; `credentials?`: `undefined`; `location?`: `undefined`; `model?`: `string`; `ollama?`: \{ `embeddingEndpoint?`: `string`; `embed`(`request`): `Promise`\<\{ `embeddings`: `number`[][]; \}\>; \}; `project?`: `undefined`; `provider`: `"ollama"`; `verbose?`: `boolean`; `vertex?`: `undefined`; \}
 
 Configuration options for the embedding generation.
 
 ###### Type Literal
 
-\{ `apiKey?`: `undefined`; `beforeRequest?`: () => `void` \| `Promise`\<`void`\>; `cache?`: `boolean`; `contextWindow?`: `undefined`; `location?`: `undefined`; `model?`: `string`; `ollama?`: `undefined`; `project?`: `undefined`; `provider?`: `undefined`; `verbose?`: `boolean`; `vertex?`: `undefined`; \}
+\{ `apiKey?`: `undefined`; `beforeRequest?`: () => `void` \| `Promise`\<`void`\>; `cache?`: `boolean`; `contextWindow?`: `undefined`; `credentials?`: `undefined`; `location?`: `undefined`; `model?`: `string`; `ollama?`: `undefined`; `project?`: `undefined`; `provider?`: `undefined`; `verbose?`: `boolean`; `vertex?`: `undefined`; \}
 
 Configuration options for the embedding generation.
 
@@ -684,6 +751,12 @@ Whether to persist and reuse the embedding response. Defaults to `true`.
 `undefined`
 
 Provider-specific semantic options require an explicit provider.
+
+###### credentials?
+
+`undefined`
+
+Service-account credentials require explicit Vertex AI selection.
 
 ###### location?
 
@@ -731,7 +804,7 @@ Direct backend selection requires an explicit provider.
 
 ###### Type Literal
 
-\{ `apiKey?`: `string`; `beforeRequest?`: () => `void` \| `Promise`\<`void`\>; `cache?`: `boolean`; `contextWindow?`: `undefined`; `location?`: `undefined`; `model?`: `string`; `ollama?`: `undefined`; `project?`: `undefined`; `provider`: `"gemini"`; `verbose?`: `boolean`; `vertex?`: `false`; \}
+\{ `apiKey?`: `string`; `beforeRequest?`: () => `void` \| `Promise`\<`void`\>; `cache?`: `boolean`; `contextWindow?`: `undefined`; `credentials?`: `undefined`; `location?`: `undefined`; `model?`: `string`; `ollama?`: `undefined`; `project?`: `undefined`; `provider`: `"gemini"`; `verbose?`: `boolean`; `vertex?`: `false`; \}
 
 Configuration options for the embedding generation.
 
@@ -770,6 +843,12 @@ Whether to persist and reuse the embedding response. Defaults to `true`.
 `undefined`
 
 Ollama context windows are not valid for the Gemini API.
+
+###### credentials?
+
+`undefined`
+
+Service-account credentials require Vertex AI.
 
 ###### location?
 
@@ -817,7 +896,7 @@ Keeps the request on the Gemini API rather than Vertex AI.
 
 ###### Type Literal
 
-\{ `apiKey?`: `string`; `beforeRequest?`: () => `void` \| `Promise`\<`void`\>; `cache?`: `boolean`; `contextWindow?`: `undefined`; `location?`: `string`; `model?`: `string`; `ollama?`: `undefined`; `project?`: `string`; `provider`: `"gemini"`; `verbose?`: `boolean`; `vertex`: `true`; \}
+\{ `apiKey?`: `string`; `beforeRequest?`: () => `void` \| `Promise`\<`void`\>; `cache?`: `boolean`; `contextWindow?`: `undefined`; `credentials?`: `string` \| \{ `email`: `string`; `privateKey`: `string`; \}; `location?`: `string`; `model?`: `string`; `ollama?`: `undefined`; `project?`: `string`; `provider`: `"gemini"`; `verbose?`: `boolean`; `vertex`: `true`; \}
 
 Configuration options for the embedding generation.
 
@@ -856,6 +935,12 @@ Whether to persist and reuse the embedding response. Defaults to `true`.
 `undefined`
 
 Ollama context windows are not valid for Vertex AI.
+
+###### credentials?
+
+`string` \| \{ `email`: `string`; `privateKey`: `string`; \}
+
+Optional service-account JSON file path or email and private key. Use without an API key.
 
 ###### location?
 
@@ -903,7 +988,7 @@ Selects the Vertex AI backend.
 
 ###### Type Literal
 
-\{ `apiKey?`: `undefined`; `beforeRequest?`: () => `void` \| `Promise`\<`void`\>; `cache?`: `boolean`; `contextWindow?`: `number`; `location?`: `undefined`; `model?`: `string`; `ollama?`: \{ `embeddingEndpoint?`: `string`; `embed`(`request`): `Promise`\<\{ `embeddings`: `number`[][]; \}\>; \}; `project?`: `undefined`; `provider`: `"ollama"`; `verbose?`: `boolean`; `vertex?`: `undefined`; \}
+\{ `apiKey?`: `undefined`; `beforeRequest?`: () => `void` \| `Promise`\<`void`\>; `cache?`: `boolean`; `contextWindow?`: `number`; `credentials?`: `undefined`; `location?`: `undefined`; `model?`: `string`; `ollama?`: \{ `embeddingEndpoint?`: `string`; `embed`(`request`): `Promise`\<\{ `embeddings`: `number`[][]; \}\>; \}; `project?`: `undefined`; `provider`: `"ollama"`; `verbose?`: `boolean`; `vertex?`: `undefined`; \}
 
 Configuration options for the embedding generation.
 
@@ -942,6 +1027,12 @@ Whether to persist and reuse the embedding response. Defaults to `true`.
 `number`
 
 The model context-window size sent to Ollama.
+
+###### credentials?
+
+`undefined`
+
+Google service-account credentials are not valid for Ollama.
 
 ###### location?
 
@@ -1030,13 +1121,14 @@ console.log(customEmbedding);
 ```
 
 ```ts
-// Explicit Vertex AI usage.
+// Explicit Vertex AI usage with a service-account file.
 const vertexEmbedding = await getEmbedding("Local reporting matters.", {
   provider: "gemini",
   vertex: true,
   model: "text-embedding-004",
   project: "your-project",
   location: "northamerica-northeast1",
+  credentials: "./vertex-service-account.json",
 });
 ```
 
@@ -1072,7 +1164,7 @@ const embedding = await getEmbedding("Local reporting matters.", {
 
 > **getEmbeddingIdentity**(`options?`, `environment?`): \{ `backend`: `"gemini-api"`; `model`: `string`; `provider`: `"gemini"`; `schemaVersion`: `2`; \} \| \{ `backend`: `"vertex"`; `location?`: `string`; `model`: `string`; `project?`: `string`; `provider`: `"gemini"`; `schemaVersion`: `2`; \} \| \{ `backend`: `"ollama"`; `contextWindow?`: `number`; `endpoint`: `string`; `model`: `string`; `provider`: `"ollama"`; `schemaVersion`: `2`; \}
 
-Defined in: [journalism-ai/src/ai/embeddingOptions.ts:379](https://github.com/nshiab/journalism-ai/blob/v3.0.0/src/ai/embeddingOptions.ts#L379)
+Defined in: [journalism-ai/src/ai/embeddingOptions.ts:395](https://github.com/nshiab/journalism-ai/blob/v3.0.11/src/ai/embeddingOptions.ts#L395)
 
 Returns the canonical, non-secret identity for an embedding request.
 Downstream persisted data can compare this value to decide whether vectors
@@ -1082,13 +1174,13 @@ are compatible with the current request.
 
 ##### options?
 
-\{ `apiKey?`: `undefined`; `beforeRequest?`: () => `void` \| `Promise`\<`void`\>; `cache?`: `boolean`; `contextWindow?`: `undefined`; `location?`: `undefined`; `model?`: `string`; `ollama?`: `undefined`; `project?`: `undefined`; `provider?`: `undefined`; `verbose?`: `boolean`; `vertex?`: `undefined`; \} \| \{ `apiKey?`: `string`; `beforeRequest?`: () => `void` \| `Promise`\<`void`\>; `cache?`: `boolean`; `contextWindow?`: `undefined`; `location?`: `undefined`; `model?`: `string`; `ollama?`: `undefined`; `project?`: `undefined`; `provider`: `"gemini"`; `verbose?`: `boolean`; `vertex?`: `false`; \} \| \{ `apiKey?`: `string`; `beforeRequest?`: () => `void` \| `Promise`\<`void`\>; `cache?`: `boolean`; `contextWindow?`: `undefined`; `location?`: `string`; `model?`: `string`; `ollama?`: `undefined`; `project?`: `string`; `provider`: `"gemini"`; `verbose?`: `boolean`; `vertex`: `true`; \} \| \{ `apiKey?`: `undefined`; `beforeRequest?`: () => `void` \| `Promise`\<`void`\>; `cache?`: `boolean`; `contextWindow?`: `number`; `location?`: `undefined`; `model?`: `string`; `ollama?`: \{ `embeddingEndpoint?`: `string`; `embed`(`request`): `Promise`\<\{ `embeddings`: `number`[][]; \}\>; \}; `project?`: `undefined`; `provider`: `"ollama"`; `verbose?`: `boolean`; `vertex?`: `undefined`; \}
+\{ `apiKey?`: `undefined`; `beforeRequest?`: () => `void` \| `Promise`\<`void`\>; `cache?`: `boolean`; `contextWindow?`: `undefined`; `credentials?`: `undefined`; `location?`: `undefined`; `model?`: `string`; `ollama?`: `undefined`; `project?`: `undefined`; `provider?`: `undefined`; `verbose?`: `boolean`; `vertex?`: `undefined`; \} \| \{ `apiKey?`: `string`; `beforeRequest?`: () => `void` \| `Promise`\<`void`\>; `cache?`: `boolean`; `contextWindow?`: `undefined`; `credentials?`: `undefined`; `location?`: `undefined`; `model?`: `string`; `ollama?`: `undefined`; `project?`: `undefined`; `provider`: `"gemini"`; `verbose?`: `boolean`; `vertex?`: `false`; \} \| \{ `apiKey?`: `string`; `beforeRequest?`: () => `void` \| `Promise`\<`void`\>; `cache?`: `boolean`; `contextWindow?`: `undefined`; `credentials?`: `string` \| \{ `email`: `string`; `privateKey`: `string`; \}; `location?`: `string`; `model?`: `string`; `ollama?`: `undefined`; `project?`: `string`; `provider`: `"gemini"`; `verbose?`: `boolean`; `vertex`: `true`; \} \| \{ `apiKey?`: `undefined`; `beforeRequest?`: () => `void` \| `Promise`\<`void`\>; `cache?`: `boolean`; `contextWindow?`: `number`; `credentials?`: `undefined`; `location?`: `undefined`; `model?`: `string`; `ollama?`: \{ `embeddingEndpoint?`: `string`; `embed`(`request`): `Promise`\<\{ `embeddings`: `number`[][]; \}\>; \}; `project?`: `undefined`; `provider`: `"ollama"`; `verbose?`: `boolean`; `vertex?`: `undefined`; \}
 
 Provider-aware embedding options.
 
 ###### Type Literal
 
-\{ `apiKey?`: `undefined`; `beforeRequest?`: () => `void` \| `Promise`\<`void`\>; `cache?`: `boolean`; `contextWindow?`: `undefined`; `location?`: `undefined`; `model?`: `string`; `ollama?`: `undefined`; `project?`: `undefined`; `provider?`: `undefined`; `verbose?`: `boolean`; `vertex?`: `undefined`; \}
+\{ `apiKey?`: `undefined`; `beforeRequest?`: () => `void` \| `Promise`\<`void`\>; `cache?`: `boolean`; `contextWindow?`: `undefined`; `credentials?`: `undefined`; `location?`: `undefined`; `model?`: `string`; `ollama?`: `undefined`; `project?`: `undefined`; `provider?`: `undefined`; `verbose?`: `boolean`; `vertex?`: `undefined`; \}
 
 Provider-aware embedding options.
 
@@ -1127,6 +1219,12 @@ Whether to persist and reuse the embedding response. Defaults to `true`.
 `undefined`
 
 Provider-specific semantic options require an explicit provider.
+
+###### credentials?
+
+`undefined`
+
+Service-account credentials require explicit Vertex AI selection.
 
 ###### location?
 
@@ -1174,7 +1272,7 @@ Direct backend selection requires an explicit provider.
 
 ###### Type Literal
 
-\{ `apiKey?`: `string`; `beforeRequest?`: () => `void` \| `Promise`\<`void`\>; `cache?`: `boolean`; `contextWindow?`: `undefined`; `location?`: `undefined`; `model?`: `string`; `ollama?`: `undefined`; `project?`: `undefined`; `provider`: `"gemini"`; `verbose?`: `boolean`; `vertex?`: `false`; \}
+\{ `apiKey?`: `string`; `beforeRequest?`: () => `void` \| `Promise`\<`void`\>; `cache?`: `boolean`; `contextWindow?`: `undefined`; `credentials?`: `undefined`; `location?`: `undefined`; `model?`: `string`; `ollama?`: `undefined`; `project?`: `undefined`; `provider`: `"gemini"`; `verbose?`: `boolean`; `vertex?`: `false`; \}
 
 Provider-aware embedding options.
 
@@ -1213,6 +1311,12 @@ Whether to persist and reuse the embedding response. Defaults to `true`.
 `undefined`
 
 Ollama context windows are not valid for the Gemini API.
+
+###### credentials?
+
+`undefined`
+
+Service-account credentials require Vertex AI.
 
 ###### location?
 
@@ -1260,7 +1364,7 @@ Keeps the request on the Gemini API rather than Vertex AI.
 
 ###### Type Literal
 
-\{ `apiKey?`: `string`; `beforeRequest?`: () => `void` \| `Promise`\<`void`\>; `cache?`: `boolean`; `contextWindow?`: `undefined`; `location?`: `string`; `model?`: `string`; `ollama?`: `undefined`; `project?`: `string`; `provider`: `"gemini"`; `verbose?`: `boolean`; `vertex`: `true`; \}
+\{ `apiKey?`: `string`; `beforeRequest?`: () => `void` \| `Promise`\<`void`\>; `cache?`: `boolean`; `contextWindow?`: `undefined`; `credentials?`: `string` \| \{ `email`: `string`; `privateKey`: `string`; \}; `location?`: `string`; `model?`: `string`; `ollama?`: `undefined`; `project?`: `string`; `provider`: `"gemini"`; `verbose?`: `boolean`; `vertex`: `true`; \}
 
 Provider-aware embedding options.
 
@@ -1299,6 +1403,12 @@ Whether to persist and reuse the embedding response. Defaults to `true`.
 `undefined`
 
 Ollama context windows are not valid for Vertex AI.
+
+###### credentials?
+
+`string` \| \{ `email`: `string`; `privateKey`: `string`; \}
+
+Optional service-account JSON file path or email and private key. Use without an API key.
 
 ###### location?
 
@@ -1346,7 +1456,7 @@ Selects the Vertex AI backend.
 
 ###### Type Literal
 
-\{ `apiKey?`: `undefined`; `beforeRequest?`: () => `void` \| `Promise`\<`void`\>; `cache?`: `boolean`; `contextWindow?`: `number`; `location?`: `undefined`; `model?`: `string`; `ollama?`: \{ `embeddingEndpoint?`: `string`; `embed`(`request`): `Promise`\<\{ `embeddings`: `number`[][]; \}\>; \}; `project?`: `undefined`; `provider`: `"ollama"`; `verbose?`: `boolean`; `vertex?`: `undefined`; \}
+\{ `apiKey?`: `undefined`; `beforeRequest?`: () => `void` \| `Promise`\<`void`\>; `cache?`: `boolean`; `contextWindow?`: `number`; `credentials?`: `undefined`; `location?`: `undefined`; `model?`: `string`; `ollama?`: \{ `embeddingEndpoint?`: `string`; `embed`(`request`): `Promise`\<\{ `embeddings`: `number`[][]; \}\>; \}; `project?`: `undefined`; `provider`: `"ollama"`; `verbose?`: `boolean`; `vertex?`: `undefined`; \}
 
 Provider-aware embedding options.
 
@@ -1385,6 +1495,12 @@ Whether to persist and reuse the embedding response. Defaults to `true`.
 `number`
 
 The model context-window size sent to Ollama.
+
+###### credentials?
+
+`undefined`
+
+Google service-account credentials are not valid for Ollama.
 
 ###### location?
 
@@ -1579,7 +1695,7 @@ const identity = getEmbeddingIdentity({
 
 > **getEnvironmentCanadaRecords**\<`T`\>(`locations`, `variable`, `dateRange`, `options?`): `Promise`\<(`T` & `object`)[]\>
 
-Defined in: [journalism-climate/src/climate/getEnvironmentCanadaRecords.ts:102](https://github.com/nshiab/journalism-climate/blob/v1.0.13/src/climate/getEnvironmentCanadaRecords.ts#L102)
+Defined in: [journalism-climate/src/climate/getEnvironmentCanadaRecords.ts:102](https://github.com/nshiab/journalism-climate/blob/v1.0.17/src/climate/getEnvironmentCanadaRecords.ts#L102)
 
 Retrieves historical weather records from Environment and Climate Change Canada for specified locations and date ranges. This function fetches extreme weather records (daily maximum temperatures, precipitation, or snowfall) from the closest weather stations to your provided coordinates.
 
@@ -1714,7 +1830,7 @@ console.table(significantSnow);
 
 > **getHumidex**(`temperature`, `humidity`): `number`
 
-Defined in: [journalism-climate/src/climate/getHumidex.ts:28](https://github.com/nshiab/journalism-climate/blob/v1.0.13/src/climate/getHumidex.ts#L28)
+Defined in: [journalism-climate/src/climate/getHumidex.ts:28](https://github.com/nshiab/journalism-climate/blob/v1.0.17/src/climate/getHumidex.ts#L28)
 
 Calculates the humidex factor in Celsius based on the given temperature in Celsius and humidity percentage.
 
@@ -1766,7 +1882,7 @@ If the humidity value is not within the valid range of 0 to 100.
 
 > **getSeason**(`options?`): `"winter"` \| `"spring"` \| `"summer"` \| `"fall"`
 
-Defined in: [journalism-climate/src/climate/getSeason.ts:50](https://github.com/nshiab/journalism-climate/blob/v1.0.13/src/climate/getSeason.ts#L50)
+Defined in: [journalism-climate/src/climate/getSeason.ts:50](https://github.com/nshiab/journalism-climate/blob/v1.0.17/src/climate/getSeason.ts#L50)
 
 Determines the current season based on a given date, hemisphere, and season type. This function provides flexibility by allowing you to specify the exact date, the hemisphere (Northern or Southern), and the method of season calculation (astronomical or meteorological). By default, it uses the current date, the Northern Hemisphere, and astronomical seasons.
 
@@ -1844,7 +1960,7 @@ console.log(`Meteorological season on December 1: ${meteorologicalSeasonDec}`); 
 
 > **getDataDW**(`chartId`, `options?`): `Promise`\<`unknown`\>
 
-Defined in: [journalism-dataviz/src/dataviz/getDataDW.ts:43](https://github.com/nshiab/journalism-dataviz/blob/v1.0.27/src/dataviz/getDataDW.ts#L43)
+Defined in: [journalism-dataviz/src/dataviz/getDataDW.ts:43](https://github.com/nshiab/journalism-dataviz/blob/v1.0.32/src/dataviz/getDataDW.ts#L43)
 
 Gets the data of a Datawrapper chart, table, or map.
 
@@ -1917,9 +2033,9 @@ console.log(data);
 
 ### getInfoDW()
 
-> **getInfoDW**(`chartId`, `options?`): `Promise`\<`Record`\<`string`, `unknown`\> \| `Response`\>
+> **getInfoDW**(`chartId`, `options?`): `Promise`\<`Response` \| `Record`\<`string`, `unknown`\>\>
 
-Defined in: [journalism-dataviz/src/dataviz/getInfoDW.ts:39](https://github.com/nshiab/journalism-dataviz/blob/v1.0.27/src/dataviz/getInfoDW.ts#L39)
+Defined in: [journalism-dataviz/src/dataviz/getInfoDW.ts:39](https://github.com/nshiab/journalism-dataviz/blob/v1.0.32/src/dataviz/getInfoDW.ts#L39)
 
 Gets information and settings for a Datawrapper chart, table, or map.
 
@@ -1953,7 +2069,7 @@ If `true`, the function will return the full, unconsumed `Response` object from 
 
 #### Returns
 
-`Promise`\<`Record`\<`string`, `unknown`\> \| `Response`\>
+`Promise`\<`Response` \| `Record`\<`string`, `unknown`\>\>
 
 A Promise that resolves to a parsed `Record<string, unknown>` by default, or a `Response` object if `returnResponse` is `true`.
 
@@ -1986,7 +2102,7 @@ if (response instanceof Response) {
 
 > **logBarChart**\<`T`\>(`data`, `labels`, `values`, `options?`): `void`
 
-Defined in: [journalism-dataviz/src/dataviz/logBarChart.ts:52](https://github.com/nshiab/journalism-dataviz/blob/v1.0.27/src/dataviz/logBarChart.ts#L52)
+Defined in: [journalism-dataviz/src/dataviz/logBarChart.ts:52](https://github.com/nshiab/journalism-dataviz/blob/v1.0.32/src/dataviz/logBarChart.ts#L52)
 
 Generates and logs a text-based bar chart to the console. This function is useful for quickly visualizing data distributions or comparisons directly within a terminal or log output, without needing a graphical interface. It's particularly effective for presenting categorical data or showing the relative magnitudes of different items.
 
@@ -2109,7 +2225,7 @@ logBarChart(productPopularity, 'product', 'views', {
 
 > **logDotChart**\<`T`, `X`\>(`data`, `x`, `y`, `options?`): `void`
 
-Defined in: [journalism-dataviz/src/dataviz/logDotChart.ts:72](https://github.com/nshiab/journalism-dataviz/blob/v1.0.27/src/dataviz/logDotChart.ts#L72)
+Defined in: [journalism-dataviz/src/dataviz/logDotChart.ts:72](https://github.com/nshiab/journalism-dataviz/blob/v1.0.32/src/dataviz/logDotChart.ts#L72)
 
 Generates and logs a text-based dot chart to the console. This function is ideal for visualizing the relationship between two numerical variables. It provides a quick, terminal-friendly way to inspect data trends and distributions.
 
@@ -2253,7 +2369,7 @@ logDotChart(multiCategoryData, "date", "value", {
 
 > **logLineChart**\<`T`, `X`\>(`data`, `x`, `y`, `options?`): `void`
 
-Defined in: [journalism-dataviz/src/dataviz/logLineChart.ts:71](https://github.com/nshiab/journalism-dataviz/blob/v1.0.27/src/dataviz/logLineChart.ts#L71)
+Defined in: [journalism-dataviz/src/dataviz/logLineChart.ts:71](https://github.com/nshiab/journalism-dataviz/blob/v1.0.32/src/dataviz/logLineChart.ts#L71)
 
 Generates and logs a text-based line chart to the console. This function is particularly useful for visualizing trends over time providing a quick and accessible way to understand data progression directly within a terminal or log output.
 
@@ -2396,7 +2512,7 @@ logLineChart(multiCategoryData, "date", "value", {
 
 > **publishChartDW**(`chartId`, `options?`): `Promise`\<`void` \| `Response`\>
 
-Defined in: [journalism-dataviz/src/dataviz/publishChartDW.ts:35](https://github.com/nshiab/journalism-dataviz/blob/v1.0.27/src/dataviz/publishChartDW.ts#L35)
+Defined in: [journalism-dataviz/src/dataviz/publishChartDW.ts:35](https://github.com/nshiab/journalism-dataviz/blob/v1.0.32/src/dataviz/publishChartDW.ts#L35)
 
 Publishes a specified Datawrapper chart, table, or map. This function streamlines the process of making your Datawrapper visualizations live, allowing for automated deployment and updates. It handles authentication using an API key, which can be provided via environment variables or directly through options.
 
@@ -2459,7 +2575,7 @@ console.log(`Response status for ${chartIDForResponse}: ${response?.status}`);
 
 > **rewind**\<`T`\>(`object`): `T`
 
-Defined in: [journalism-dataviz/src/dataviz/rewind.ts:105](https://github.com/nshiab/journalism-dataviz/blob/v1.0.27/src/dataviz/rewind.ts#L105)
+Defined in: [journalism-dataviz/src/dataviz/rewind.ts:105](https://github.com/nshiab/journalism-dataviz/blob/v1.0.32/src/dataviz/rewind.ts#L105)
 
 Rewinds the winding order of the specified GeoJSON object to be clockwise. It is based on the D3-geo library's winding order conventions.
 
@@ -2523,7 +2639,7 @@ console.log(rewoundFeature);
 
 > **saveChart**\<`T`\>(`data`, `chart`, `path`, `options?`): `Promise`\<`void`\>
 
-Defined in: [journalism-dataviz/src/dataviz/saveChart.ts:53](https://github.com/nshiab/journalism-dataviz/blob/v1.0.27/src/dataviz/saveChart.ts#L53)
+Defined in: [journalism-dataviz/src/dataviz/saveChart.ts:53](https://github.com/nshiab/journalism-dataviz/blob/v1.0.32/src/dataviz/saveChart.ts#L53)
 
 Saves an [Observable Plot](https://github.com/observablehq/plot) chart or map as a PNG or SVG file.
 The chart function can return an SVG or HTML element directly or through a promise.
@@ -2614,7 +2730,7 @@ await saveChart(
 
 > **updateAnnotationsDW**(`chartId`, `annotations`, `options?`): `Promise`\<`void` \| `Response`\>
 
-Defined in: [journalism-dataviz/src/dataviz/updateAnnotationsDW.ts:84](https://github.com/nshiab/journalism-dataviz/blob/v1.0.27/src/dataviz/updateAnnotationsDW.ts#L84)
+Defined in: [journalism-dataviz/src/dataviz/updateAnnotationsDW.ts:84](https://github.com/nshiab/journalism-dataviz/blob/v1.0.32/src/dataviz/updateAnnotationsDW.ts#L84)
 
 Updates annotations on a Datawrapper chart. This function allows you to programmatically add, modify, or remove text and line annotations on your Datawrapper visualizations, providing precise control over highlighting specific data points or trends.
 
@@ -2730,7 +2846,7 @@ console.log(`Annotations updated for chart ${customApiKeyChartID} using custom A
 
 > **updateDataDW**(`chartId`, `data`, `options?`): `Promise`\<`void` \| `Response`\>
 
-Defined in: [journalism-dataviz/src/dataviz/updateDataDW.ts:126](https://github.com/nshiab/journalism-dataviz/blob/v1.0.27/src/dataviz/updateDataDW.ts#L126)
+Defined in: [journalism-dataviz/src/dataviz/updateDataDW.ts:126](https://github.com/nshiab/journalism-dataviz/blob/v1.0.32/src/dataviz/updateDataDW.ts#L126)
 
 Updates the data of a specified Datawrapper chart, table, or map. This function is essential for keeping your Datawrapper visualizations dynamic and up-to-date with the latest information. It supports both CSV data for standard charts and tables, and JSON data for more complex visualizations like locator maps.
 
@@ -2889,7 +3005,7 @@ If the API key is not found, if the Datawrapper API returns an error status (e.g
 
 > **updateInfoDW**(`chartId`, `metadata`, `options?`): `Promise`\<`void` \| `Response`\>
 
-Defined in: [journalism-dataviz/src/dataviz/updateInfoDW.ts:47](https://github.com/nshiab/journalism-dataviz/blob/v1.0.27/src/dataviz/updateInfoDW.ts#L47)
+Defined in: [journalism-dataviz/src/dataviz/updateInfoDW.ts:47](https://github.com/nshiab/journalism-dataviz/blob/v1.0.32/src/dataviz/updateInfoDW.ts#L47)
 
 Updates the title, description, and notes of a Datawrapper chart, table, or map in one API request.
 
@@ -2980,7 +3096,7 @@ console.log(response?.status);
 
 > **updateNotesDW**(`chartId`, `note`, `options?`): `Promise`\<`void` \| `Response`\>
 
-Defined in: [journalism-dataviz/src/dataviz/updateNotesDW.ts:30](https://github.com/nshiab/journalism-dataviz/blob/v1.0.27/src/dataviz/updateNotesDW.ts#L30)
+Defined in: [journalism-dataviz/src/dataviz/updateNotesDW.ts:30](https://github.com/nshiab/journalism-dataviz/blob/v1.0.32/src/dataviz/updateNotesDW.ts#L30)
 
 Updates the notes field of a Datawrapper chart, table, or map.
 
@@ -3042,7 +3158,7 @@ Use `updateInfoDW(chartId, { note }, options)` instead. This function will be re
 
 ### DurationTracker
 
-Defined in: [journalism-extras/src/extras/DurationTracker.ts:31](https://github.com/nshiab/journalism-extras/blob/v1.0.12/src/extras/DurationTracker.ts#L31)
+Defined in: [journalism-extras/src/extras/DurationTracker.ts:31](https://github.com/nshiab/journalism-extras/blob/v1.0.16/src/extras/DurationTracker.ts#L31)
 
 A utility class for tracking the progress and estimating the remaining time of iterative processes. It calculates the average duration of completed iterations and uses this to project the time left for the remaining tasks. This is particularly useful for long-running operations where users need feedback on progress.
 
@@ -3097,7 +3213,7 @@ A string to append to the logged remaining time message. Defaults to an empty st
 
 > **new DurationTracker**(`length`, `options?`): [`DurationTracker`](#durationtracker)
 
-Defined in: [journalism-extras/src/extras/DurationTracker.ts:50](https://github.com/nshiab/journalism-extras/blob/v1.0.12/src/extras/DurationTracker.ts#L50)
+Defined in: [journalism-extras/src/extras/DurationTracker.ts:50](https://github.com/nshiab/journalism-extras/blob/v1.0.16/src/extras/DurationTracker.ts#L50)
 
 Creates an instance of DurationTracker.
 
@@ -3131,7 +3247,7 @@ Optional settings for the tracker.
 
 > **length**: `number`
 
-Defined in: [journalism-extras/src/extras/DurationTracker.ts:39](https://github.com/nshiab/journalism-extras/blob/v1.0.12/src/extras/DurationTracker.ts#L39)
+Defined in: [journalism-extras/src/extras/DurationTracker.ts:39](https://github.com/nshiab/journalism-extras/blob/v1.0.16/src/extras/DurationTracker.ts#L39)
 
 The total number of iterations.
 
@@ -3139,7 +3255,7 @@ The total number of iterations.
 
 > **prefix**: `string`
 
-Defined in: [journalism-extras/src/extras/DurationTracker.ts:41](https://github.com/nshiab/journalism-extras/blob/v1.0.12/src/extras/DurationTracker.ts#L41)
+Defined in: [journalism-extras/src/extras/DurationTracker.ts:41](https://github.com/nshiab/journalism-extras/blob/v1.0.16/src/extras/DurationTracker.ts#L41)
 
 Optional prefix for the log message.
 
@@ -3147,7 +3263,7 @@ Optional prefix for the log message.
 
 > **suffix**: `string`
 
-Defined in: [journalism-extras/src/extras/DurationTracker.ts:43](https://github.com/nshiab/journalism-extras/blob/v1.0.12/src/extras/DurationTracker.ts#L43)
+Defined in: [journalism-extras/src/extras/DurationTracker.ts:43](https://github.com/nshiab/journalism-extras/blob/v1.0.16/src/extras/DurationTracker.ts#L43)
 
 Option suffix for the log message.
 
@@ -3157,7 +3273,7 @@ Option suffix for the log message.
 
 > **log**(): `void`
 
-Defined in: [journalism-extras/src/extras/DurationTracker.ts:93](https://github.com/nshiab/journalism-extras/blob/v1.0.12/src/extras/DurationTracker.ts#L93)
+Defined in: [journalism-extras/src/extras/DurationTracker.ts:93](https://github.com/nshiab/journalism-extras/blob/v1.0.16/src/extras/DurationTracker.ts#L93)
 
 Logs the estimated remaining time based on the average duration of previous iterations.
 
@@ -3182,7 +3298,7 @@ for (let i = 0; i < totalItems; i++) {
 
 > **start**(): `void`
 
-Defined in: [journalism-extras/src/extras/DurationTracker.ts:74](https://github.com/nshiab/journalism-extras/blob/v1.0.12/src/extras/DurationTracker.ts#L74)
+Defined in: [journalism-extras/src/extras/DurationTracker.ts:74](https://github.com/nshiab/journalism-extras/blob/v1.0.16/src/extras/DurationTracker.ts#L74)
 
 Starts the timer for the current iteration.
 
@@ -3209,7 +3325,7 @@ for (let i = 0; i < totalItems; i++) {
 
 > **createDirectory**(`path`): `void`
 
-Defined in: [journalism-extras/src/extras/createDirectory.ts:25](https://github.com/nshiab/journalism-extras/blob/v1.0.12/src/extras/createDirectory.ts#L25)
+Defined in: [journalism-extras/src/extras/createDirectory.ts:25](https://github.com/nshiab/journalism-extras/blob/v1.0.16/src/extras/createDirectory.ts#L25)
 
 Recursively creates a directory structure. This function is useful for ensuring that a path exists before writing a file to it.
 
@@ -3247,7 +3363,7 @@ createDirectory("./output/data/my-file.json");
 
 > **getId**(`length?`): `string`
 
-Defined in: [journalism-extras/src/extras/getId.ts:26](https://github.com/nshiab/journalism-extras/blob/v1.0.12/src/extras/getId.ts#L26)
+Defined in: [journalism-extras/src/extras/getId.ts:26](https://github.com/nshiab/journalism-extras/blob/v1.0.16/src/extras/getId.ts#L26)
 
 Generates a unique ID string composed of letters and numbers, without spaces or special characters. By default, the ID has a length of 6 characters. While handy for general use, it is not cryptographically secure, meaning it should not be used for security-sensitive applications where true randomness and unpredictability are required.
 
@@ -3287,7 +3403,7 @@ console.log(customId); // e.g., 'a1B2c3D4e5'
 
 > **reencode**(`inputFilePath`, `outputFilePath`, `fromEncoding`, `toEncoding`, `options?`): `Promise`\<`void`\>
 
-Defined in: [journalism-extras/src/extras/reencode.ts:36](https://github.com/nshiab/journalism-extras/blob/v1.0.12/src/extras/reencode.ts#L36)
+Defined in: [journalism-extras/src/extras/reencode.ts:36](https://github.com/nshiab/journalism-extras/blob/v1.0.16/src/extras/reencode.ts#L36)
 
 Converts a file from one character encoding to another. This function is particularly optimized for handling large files.
 
@@ -3364,7 +3480,7 @@ console.log("Large file re-encoded with custom buffer and BOM.");
 
 > **removeDirectory**(`path`): `void`
 
-Defined in: [journalism-extras/src/extras/removeDirectory.ts:25](https://github.com/nshiab/journalism-extras/blob/v1.0.12/src/extras/removeDirectory.ts#L25)
+Defined in: [journalism-extras/src/extras/removeDirectory.ts:25](https://github.com/nshiab/journalism-extras/blob/v1.0.16/src/extras/removeDirectory.ts#L25)
 
 Removes a directory and all its contents recursively.
 
@@ -3404,7 +3520,7 @@ console.log("Attempted to remove non-existent folder (no error thrown).");
 
 > **sleep**(`ms`, `options?`): `Promise`\<`void`\>
 
-Defined in: [journalism-extras/src/extras/sleep.ts:46](https://github.com/nshiab/journalism-extras/blob/v1.0.12/src/extras/sleep.ts#L46)
+Defined in: [journalism-extras/src/extras/sleep.ts:46](https://github.com/nshiab/journalism-extras/blob/v1.0.16/src/extras/sleep.ts#L46)
 
 Pauses the execution of an asynchronous function for a specified duration. This utility is useful for introducing delays in workflows, throttling requests, or simulating real-world latencies.
 
@@ -3478,7 +3594,7 @@ await sleep(2000, { log: true });
 
 > **unzip**(`zippedFile`, `output`, `options?`): `void`
 
-Defined in: [journalism-extras/src/extras/unzip.ts:26](https://github.com/nshiab/journalism-extras/blob/v1.0.12/src/extras/unzip.ts#L26)
+Defined in: [journalism-extras/src/extras/unzip.ts:26](https://github.com/nshiab/journalism-extras/blob/v1.0.16/src/extras/unzip.ts#L26)
 
 Unzips a given zipped file to a specified output directory. This function provides a convenient way to extract compressed archives, commonly used for distributing data or software. It offers an option to delete the original zipped file after successful extraction, which is useful for cleanup operations.
 
@@ -3532,7 +3648,7 @@ console.log("File unzipped and original zipped file deleted.");
 
 > **zip**(`files`, `zipFile`): `void`
 
-Defined in: [journalism-extras/src/extras/zip.ts:24](https://github.com/nshiab/journalism-extras/blob/v1.0.12/src/extras/zip.ts#L24)
+Defined in: [journalism-extras/src/extras/zip.ts:24](https://github.com/nshiab/journalism-extras/blob/v1.0.16/src/extras/zip.ts#L24)
 
 Compresses one or more files or an entire folder into a single zip archive. This function is useful for bundling multiple assets, preparing data for transfer, or creating backups.
 
@@ -3576,7 +3692,7 @@ console.log("Folder zipped successfully.");
 
 > **adjustToInflation**(`amount`, `amountCPI`, `targetCPI`, `options?`): `number`
 
-Defined in: [journalism-finance/src/finance/adjustToInflation.ts:36](https://github.com/nshiab/journalism-finance/blob/v2.0.3/src/finance/adjustToInflation.ts#L36)
+Defined in: [journalism-finance/src/finance/adjustToInflation.ts:36](https://github.com/nshiab/journalism-finance/blob/v2.0.8/src/finance/adjustToInflation.ts#L36)
 
 Adjusts a monetary amount for inflation using the Consumer Price Index (CPI).
 
@@ -3648,7 +3764,7 @@ console.log(`A $45,000 salary in 1990 is equivalent to approximately ${adjustedS
 
 > **decodeMonteCarloMonthlyIterations**(`c`): `object`[]
 
-Defined in: [journalism-finance/src/finance/decodeMonteCarloResults.ts:23](https://github.com/nshiab/journalism-finance/blob/v2.0.3/src/finance/decodeMonteCarloResults.ts#L23)
+Defined in: [journalism-finance/src/finance/decodeMonteCarloResults.ts:23](https://github.com/nshiab/journalism-finance/blob/v2.0.8/src/finance/decodeMonteCarloResults.ts#L23)
 
 Decodes a columnar `monthlyIterations` result back into a flat object array.
 
@@ -3691,7 +3807,7 @@ applied by the `onRecord` callback during data collection.
 
 > **decodeMonteCarloMonthlyQuantiles**(`c`, `quantiles`): `object`[]
 
-Defined in: [journalism-finance/src/finance/decodeMonteCarloResults.ts:112](https://github.com/nshiab/journalism-finance/blob/v2.0.3/src/finance/decodeMonteCarloResults.ts#L112)
+Defined in: [journalism-finance/src/finance/decodeMonteCarloResults.ts:112](https://github.com/nshiab/journalism-finance/blob/v2.0.8/src/finance/decodeMonteCarloResults.ts#L112)
 
 Decodes a columnar `monthlyQuantiles` result back into a flat record array.
 
@@ -3736,7 +3852,7 @@ The same quantile levels passed to `options.monthlyQuantiles` (e.g. `[0, 0.5, 1]
 
 > **decodeMonteCarloValues**(`c`): `object`[]
 
-Defined in: [journalism-finance/src/finance/decodeMonteCarloResults.ts:72](https://github.com/nshiab/journalism-finance/blob/v2.0.3/src/finance/decodeMonteCarloResults.ts#L72)
+Defined in: [journalism-finance/src/finance/decodeMonteCarloResults.ts:72](https://github.com/nshiab/journalism-finance/blob/v2.0.8/src/finance/decodeMonteCarloResults.ts#L72)
 
 Decodes a columnar `values` result back into the original object-array shape.
 
@@ -3772,7 +3888,7 @@ Keys are variable names. Each `Float64Array` has size `iterations × months`.
 
 > **decodeMonteCarloWinners**(`w`): `object`[]
 
-Defined in: [journalism-finance/src/finance/decodeMonteCarloResults.ts:205](https://github.com/nshiab/journalism-finance/blob/v2.0.3/src/finance/decodeMonteCarloResults.ts#L205)
+Defined in: [journalism-finance/src/finance/decodeMonteCarloResults.ts:205](https://github.com/nshiab/journalism-finance/blob/v2.0.8/src/finance/decodeMonteCarloResults.ts#L205)
 
 Decodes `category` bytes into category names
 (0 = "renter", 1 = "buyerFixed", 2 = "buyerVariable").
@@ -3811,7 +3927,7 @@ Final `monthIndex` of the winning scenario for each iteration.
 
 > **decodeMonteCarloWinnerSnapshots**(`ws`): `object`[]
 
-Defined in: [journalism-finance/src/finance/decodeMonteCarloResults.ts:162](https://github.com/nshiab/journalism-finance/blob/v2.0.3/src/finance/decodeMonteCarloResults.ts#L162)
+Defined in: [journalism-finance/src/finance/decodeMonteCarloResults.ts:162](https://github.com/nshiab/journalism-finance/blob/v2.0.8/src/finance/decodeMonteCarloResults.ts#L162)
 
 Decodes a `winnerSnapshots` result into a flat record array.
 
@@ -3877,7 +3993,7 @@ Month indices of each snapshot (e.g. `[59, 119, 179, 239, 299]` for a 25-year si
 
 > **getIncomeTax**(`employmentIncome`, `province`, `year`, `options?`): `object`
 
-Defined in: [journalism-finance/src/finance/getIncomeTax.ts:996](https://github.com/nshiab/journalism-finance/blob/v2.0.3/src/finance/getIncomeTax.ts#L996)
+Defined in: [journalism-finance/src/finance/getIncomeTax.ts:996](https://github.com/nshiab/journalism-finance/blob/v2.0.8/src/finance/getIncomeTax.ts#L996)
 
 Calculates a comprehensive breakdown of Canadian federal and provincial income taxes, including capital gains.
 
@@ -4065,7 +4181,7 @@ getIncomeTax(80000, "Quebec", 2025, {
 
 > **getLandTransferTax**(`city`, `propertyValue`, `year`, `firstTimeOwner?`): `number`
 
-Defined in: [journalism-finance/src/finance/getLandTransferTax.ts:122](https://github.com/nshiab/journalism-finance/blob/v2.0.3/src/finance/getLandTransferTax.ts#L122)
+Defined in: [journalism-finance/src/finance/getLandTransferTax.ts:122](https://github.com/nshiab/journalism-finance/blob/v2.0.8/src/finance/getLandTransferTax.ts#L122)
 
 Calculates the standard Land Transfer Tax (or equivalent registration fee)
 for a given city and property value based on 2026 tax frameworks.
@@ -4132,7 +4248,7 @@ console.log(tax); // 4475
 
 > **getMinimumDownPayment**(`purchasePrice`, `options?`): `number`
 
-Defined in: [journalism-finance/src/finance/getMinimumDownPayment.ts:39](https://github.com/nshiab/journalism-finance/blob/v2.0.3/src/finance/getMinimumDownPayment.ts#L39)
+Defined in: [journalism-finance/src/finance/getMinimumDownPayment.ts:39](https://github.com/nshiab/journalism-finance/blob/v2.0.8/src/finance/getMinimumDownPayment.ts#L39)
 
 Calculates the minimum down payment required for a property purchase in Canada, based on the purchase price.
 
@@ -4197,7 +4313,7 @@ Reference: https://www.canada.ca/en/financial-consumer-agency/services/mortgages
 
 > **getMortgagePenalty**(`parameters`): `number`
 
-Defined in: [journalism-finance/src/finance/getMortgagePenalty.ts:49](https://github.com/nshiab/journalism-finance/blob/v2.0.3/src/finance/getMortgagePenalty.ts#L49)
+Defined in: [journalism-finance/src/finance/getMortgagePenalty.ts:49](https://github.com/nshiab/journalism-finance/blob/v2.0.8/src/finance/getMortgagePenalty.ts#L49)
 
 Calculates the mortgage prepayment penalty.
 
@@ -4294,7 +4410,7 @@ const penalty = getMortgagePenalty({
 
 > **getRentVsBuyCholeskyMatrix**(`data?`, `options?`): `number`[][]
 
-Defined in: [journalism-finance/src/finance/helpers/rentVsBuy/getRentVsBuyCholeskyMatrix.ts:70](https://github.com/nshiab/journalism-finance/blob/v2.0.3/src/finance/helpers/rentVsBuy/getRentVsBuyCholeskyMatrix.ts#L70)
+Defined in: [journalism-finance/src/finance/helpers/rentVsBuy/getRentVsBuyCholeskyMatrix.ts:70](https://github.com/nshiab/journalism-finance/blob/v2.0.8/src/finance/helpers/rentVsBuy/getRentVsBuyCholeskyMatrix.ts#L70)
 
 Generates a Cholesky decomposition matrix from historical variable data,
 formatted specifically for the `simulateRentVsBuyMonteCarlo` function.
@@ -4419,7 +4535,7 @@ const results = simulateRentVsBuyMonteCarlo({
 
 > **getSalesTax**(`amount`, `province`, `year`): `object`
 
-Defined in: [journalism-finance/src/finance/getSalesTax.ts:61](https://github.com/nshiab/journalism-finance/blob/v2.0.3/src/finance/getSalesTax.ts#L61)
+Defined in: [journalism-finance/src/finance/getSalesTax.ts:61](https://github.com/nshiab/journalism-finance/blob/v2.0.8/src/finance/getSalesTax.ts#L61)
 
 Calculates the Canadian sales tax for a given amount, province, and year.
 
@@ -4485,7 +4601,7 @@ Reference: https://www.retailcouncil.org/resources/quick-facts/sales-tax-rates-b
 
 > **getYahooFinanceData**(`symbol`, `startDate`, `endDate`, `variable`, `interval`): `Promise`\<`object`[]\>
 
-Defined in: [journalism-finance/src/finance/getYahooFinanceData.ts:63](https://github.com/nshiab/journalism-finance/blob/v2.0.3/src/finance/getYahooFinanceData.ts#L63)
+Defined in: [journalism-finance/src/finance/getYahooFinanceData.ts:63](https://github.com/nshiab/journalism-finance/blob/v2.0.8/src/finance/getYahooFinanceData.ts#L63)
 
 Fetches historical prices or trading volume for a symbol from Yahoo Finance.
 
@@ -4568,7 +4684,7 @@ If Yahoo rejects the request, returns no data, or provides invalid timestamps.
 
 > **mortgageInsurancePremium**(`purchasePrice`, `downPayment`): `number`
 
-Defined in: [journalism-finance/src/finance/mortgageInsurancePremium.ts:47](https://github.com/nshiab/journalism-finance/blob/v2.0.3/src/finance/mortgageInsurancePremium.ts#L47)
+Defined in: [journalism-finance/src/finance/mortgageInsurancePremium.ts:47](https://github.com/nshiab/journalism-finance/blob/v2.0.8/src/finance/mortgageInsurancePremium.ts#L47)
 
 Calculates the mortgage insurance premium based on the property's purchase price and the down payment amount. This function is designed to reflect the premium rates typically applied in Canada, as outlined by institutions like the Financial Consumer Agency of Canada. The calculated premium is rounded to the nearest integer.
 
@@ -4637,7 +4753,7 @@ try {
 
 > **mortgageMaxAmount**(`annualIncome`, `downPayment`, `rate`, `options?`): `object`
 
-Defined in: [journalism-finance/src/finance/mortgageMaxAmount.ts:77](https://github.com/nshiab/journalism-finance/blob/v2.0.3/src/finance/mortgageMaxAmount.ts#L77)
+Defined in: [journalism-finance/src/finance/mortgageMaxAmount.ts:77](https://github.com/nshiab/journalism-finance/blob/v2.0.8/src/finance/mortgageMaxAmount.ts#L77)
 
 Calculates the maximum affordable property purchase price and the corresponding mortgage amount a borrower can qualify for, based on their annual income, down payment, and current mortgage interest rates. This function is designed to simulate mortgage qualification criteria, taking into account various financial factors and debt service ratios.
 
@@ -4828,7 +4944,7 @@ console.log(customExpensesResults);
 
 > **mortgagePayments**(`mortgageAmount`, `rate`, `paymentFrequency`, `term`, `amortizationPeriod`, `options?`): `object`[]
 
-Defined in: [journalism-finance/src/finance/mortgagePayments.ts:72](https://github.com/nshiab/journalism-finance/blob/v2.0.3/src/finance/mortgagePayments.ts#L72)
+Defined in: [journalism-finance/src/finance/mortgagePayments.ts:72](https://github.com/nshiab/journalism-finance/blob/v2.0.8/src/finance/mortgagePayments.ts#L72)
 
 Calculates and returns a detailed schedule of fixed-rate mortgage payments. This function is designed to provide a comprehensive breakdown of each payment, including the principal and interest portions, remaining balance, and cumulative amounts paid. It adheres to Canadian mortgage regulations, which typically require semi-annual compounding, but allows for customization of the compounding frequency.
 
@@ -4960,7 +5076,7 @@ try {
 
 > **simulateRentVsBuy**(`parameters`, `options?`): (`object` & \{ `effectiveInterestRate?`: `number`; `fixedRateAdjustment?`: `number`; `group`: `"monthlyExpenses"` \| `"cumulativeExpenses"`; `postedInterestRate?`: `number`; `variable`: `"rent"` \| `"maintenance"` \| `"propertyTax"` \| `"insurance"` \| `"securityDeposit"` \| `"mortgageCapital"` \| `"mortgageInterests"` \| `"condoFees"` \| `"downPayment"` \| `"purchaseFixedFees"` \| `"landTransferTax"` \| `"insurancePremiumTax"` \| `"tfsaFees"` \| `"stocksFees"`; `variableRateAdjustment?`: `number`; \} \| \{ `group`: `"monthlyGains"` \| `"cumulativeGains"`; `homeValue?`: `number`; `variable`: `"tfsaGains"` \| `"tfsaContribution"` \| `"stocksGains"` \| `"newStocks"` \| `"homeEquityGains"`; \} \| \{ `group`: `"assets"`; `variable`: `"securityDeposit"` \| `"tfsa"` \| `"stocks"` \| `"homeEquity"`; \} \| \{ `group`: `"summary"`; `variable`: `"balance"`; \} \| \{ `group`: `"summaryCumulative"`; `variable`: `"balance"` \| `"balanceAfterSelling"`; \} \| \{ `employmentIncome?`: `number`; `group`: `"saleCosts"`; `variable`: `"stockTaxes"` \| `"homeSellingCommission"` \| `"homeSellingFixedFees"` \| `"mortgagePenalty"` \| `"mortgageBalance"`; \} \| \{ `group`: `"saleNetGains"`; `variable`: `"securityDeposit"` \| `"stockSellingGains"` \| `"tfsaSellingGains"` \| `"homeSellingGains"`; \} \| \{ `group`: `"monthlyRecurringExpenses"`; `variable`: `"rent"` \| `"maintenance"` \| `"propertyTax"` \| `"insurance"` \| `"mortgageCapital"` \| `"mortgageInterests"` \| `"condoFees"` \| `"tfsaFees"` \| `"stocksFees"`; \} \| \{ `group`: `"monthlyNonRecurringExpenses"`; `variable`: `"securityDeposit"` \| `"downPayment"` \| `"purchaseFixedFees"` \| `"landTransferTax"` \| `"insurancePremiumTax"`; \} \| \{ `group`: `"totals"`; `variable`: `"assets"` \| `"monthlyExpenses"` \| `"cumulativeExpenses"` \| `"monthlyGains"` \| `"cumulativeGains"` \| `"saleCosts"` \| `"saleNetGains"` \| `"monthlyRecurringExpenses"` \| `"monthlyNonRecurringExpenses"`; \})[]
 
-Defined in: [journalism-finance/src/finance/simulateRentVsBuy.ts:177](https://github.com/nshiab/journalism-finance/blob/v2.0.3/src/finance/simulateRentVsBuy.ts#L177)
+Defined in: [journalism-finance/src/finance/simulateRentVsBuy.ts:177](https://github.com/nshiab/journalism-finance/blob/v2.0.8/src/finance/simulateRentVsBuy.ts#L177)
 
 Simulates and compares the financial outcomes of renting versus buying a home over a specified number of years.
 This comprehensive simulation accounts for various factors including mortgage payments (fixed and variable),
@@ -5381,7 +5497,7 @@ const results = simulateRentVsBuy({
 
 > **simulateRentVsBuyMonteCarlo**(`parameters`, `options?`): `object`
 
-Defined in: [journalism-finance/src/finance/simulateRentVsBuyMonteCarlo.ts:421](https://github.com/nshiab/journalism-finance/blob/v2.0.3/src/finance/simulateRentVsBuyMonteCarlo.ts#L421)
+Defined in: [journalism-finance/src/finance/simulateRentVsBuyMonteCarlo.ts:421](https://github.com/nshiab/journalism-finance/blob/v2.0.8/src/finance/simulateRentVsBuyMonteCarlo.ts#L421)
 
 Performs a Monte Carlo simulation for a rent versus buy analysis tailored for a Canadian context.
 This function runs multiple iterations of the `simulateRentVsBuy` function, using stochastic paths
@@ -6157,7 +6273,7 @@ const results = simulateRentVsBuyMonteCarlo({
 
 > **variableMortgagePayments**(`mortgageAmount`, `rates`, `term`, `amortizationPeriod`, `options?`): `object`[]
 
-Defined in: [journalism-finance/src/finance/variableMortgagePayments.ts:45](https://github.com/nshiab/journalism-finance/blob/v2.0.3/src/finance/variableMortgagePayments.ts#L45)
+Defined in: [journalism-finance/src/finance/variableMortgagePayments.ts:45](https://github.com/nshiab/journalism-finance/blob/v2.0.8/src/finance/variableMortgagePayments.ts#L45)
 
 Calculates and returns a detailed schedule of variable-rate monthly mortgage payments (VRM). This function models a Variable Rate Mortgage where the payment amount stays FIXED for the term, but rate changes affect how much goes to interest vs. principal. If rates rise too high, payments may not cover interest, causing negative amortization (balance increases).
 
@@ -6261,7 +6377,7 @@ console.log(payments[24]); // Same payment, but more interest (rate increased)
 
 > **arraysToData**\<`T`\>(`data`): \{ \[K in string \| number \| symbol\]: T\[K\]\[number\] \}[]
 
-Defined in: [journalism-format/src/format/arraysToData.ts:52](https://github.com/nshiab/journalism-format/blob/v1.1.12/src/format/arraysToData.ts#L52)
+Defined in: [journalism-format/src/format/arraysToData.ts:52](https://github.com/nshiab/journalism-format/blob/v1.1.16/src/format/arraysToData.ts#L52)
 
 Transforms an object of arrays into an array of objects. This function is useful for converting data from a columnar format to a row-based format, which is common in data processing and visualization.
 
@@ -6334,7 +6450,7 @@ console.log(plotPoints);
 
 > **camelCase**(`input`): `string`
 
-Defined in: [journalism-format/src/format/camelCase.ts:30](https://github.com/nshiab/journalism-format/blob/v1.1.12/src/format/camelCase.ts#L30)
+Defined in: [journalism-format/src/format/camelCase.ts:30](https://github.com/nshiab/journalism-format/blob/v1.1.16/src/format/camelCase.ts#L30)
 
 Converts a string into camelCase. This is useful for creating variable names or object keys from human-readable text.
 
@@ -6378,7 +6494,7 @@ console.log(result3); // "journalism"
 
 > **capitalize**(`string`): `string`
 
-Defined in: [journalism-format/src/format/capitalize.ts:28](https://github.com/nshiab/journalism-format/blob/v1.1.12/src/format/capitalize.ts#L28)
+Defined in: [journalism-format/src/format/capitalize.ts:28](https://github.com/nshiab/journalism-format/blob/v1.1.16/src/format/capitalize.ts#L28)
 
 Capitalizes the first letter of a given string.
 
@@ -6422,7 +6538,7 @@ console.log(singleChar); // "A"
 
 > **dataAsCsv**(`arrayOfObjects`): `string`
 
-Defined in: [journalism-format/src/format/dataAsCsv.ts:94](https://github.com/nshiab/journalism-format/blob/v1.1.12/src/format/dataAsCsv.ts#L94)
+Defined in: [journalism-format/src/format/dataAsCsv.ts:94](https://github.com/nshiab/journalism-format/blob/v1.1.16/src/format/dataAsCsv.ts#L94)
 
 Converts an array of objects into a CSV (Comma-Separated Values) string.
 
@@ -6469,7 +6585,7 @@ console.log(csvString);
 
 > **dataToArrays**\<`T`\>(`data`): \{ \[K in string \| number \| symbol\]: T\[K\]\[\] \}
 
-Defined in: [journalism-format/src/format/dataToArrays.ts:49](https://github.com/nshiab/journalism-format/blob/v1.1.12/src/format/dataToArrays.ts#L49)
+Defined in: [journalism-format/src/format/dataToArrays.ts:49](https://github.com/nshiab/journalism-format/blob/v1.1.16/src/format/dataToArrays.ts#L49)
 
 Transforms an array of objects into an object of arrays. This function is the inverse of `arraysToData` and is useful for converting data from a row-based format to a columnar format.
 
@@ -6539,7 +6655,7 @@ console.log(separatedVariables);
 
 > **formatDate**(`date`, `format`, `options?`): `string`
 
-Defined in: [journalism-format/src/format/formatDate.ts:55](https://github.com/nshiab/journalism-format/blob/v1.1.12/src/format/formatDate.ts#L55)
+Defined in: [journalism-format/src/format/formatDate.ts:55](https://github.com/nshiab/journalism-format/blob/v1.1.16/src/format/formatDate.ts#L55)
 
 Formats a `Date` object into a human-readable string based on a specified format, style, and time zone. This function provides flexible date and time formatting options, including support for UTC, different linguistic styles (English/French), and various display preferences like abbreviations and zero-padding.
 
@@ -6642,7 +6758,7 @@ console.log(isoFormatted); // "2024-03-15"
 
 > **formatNumber**(`number`, `options?`): `string`
 
-Defined in: [journalism-format/src/format/formatNumber.ts:62](https://github.com/nshiab/journalism-format/blob/v1.1.12/src/format/formatNumber.ts#L62)
+Defined in: [journalism-format/src/format/formatNumber.ts:80](https://github.com/nshiab/journalism-format/blob/v1.1.16/src/format/formatNumber.ts#L80)
 
 Formats a number according to specified style, rounding, and display options. This versatile function can handle various numerical formatting needs.
 
@@ -6664,7 +6780,7 @@ An object containing various formatting options.
 
 `boolean`
 
-If `true`, the number will be abbreviated (e.g., 1,200,000 becomes "1.2M"). Defaults to `false`.
+If `true`, abbreviates numbers using K, M, B, or T, with T as the largest unit. Rounding to 1,000 advances to the next available unit. Defaults to `false`.
 
 ###### decimals?
 
@@ -6767,13 +6883,18 @@ const position2 = formatNumber(2, { position: true, style: "rc" });
 console.log(position2); // "2e"
 ```
 
+```ts
+const abbreviated = formatNumber(999_999, { abbreviation: true, decimals: 0 });
+console.log(abbreviated); // "1M"
+```
+
 ***
 
 ### normalizeString()
 
 > **normalizeString**(`string`, `options?`): `string`
 
-Defined in: [journalism-format/src/format/normalizeString.ts:48](https://github.com/nshiab/journalism-format/blob/v1.1.12/src/format/normalizeString.ts#L48)
+Defined in: [journalism-format/src/format/normalizeString.ts:48](https://github.com/nshiab/journalism-format/blob/v1.1.16/src/format/normalizeString.ts#L48)
 
 Normalizes a string by converting it to lowercase, stripping accents, punctuation (optional), and trimming whitespace.
 
@@ -6845,7 +6966,7 @@ console.log(normalized); // "emailexamplecom"
 
 > **prettyDuration**(`start`, `options?`): `string`
 
-Defined in: [journalism-format/src/format/prettyDuration.ts:49](https://github.com/nshiab/journalism-format/blob/v1.1.12/src/format/prettyDuration.ts#L49)
+Defined in: [journalism-format/src/format/prettyDuration.ts:49](https://github.com/nshiab/journalism-format/blob/v1.1.16/src/format/prettyDuration.ts#L49)
 
 Formats a duration into a human-readable string, breaking it down into years, months, days, hours, minutes, seconds, and milliseconds. This function is useful for displaying elapsed time in a user-friendly format, such as for performance logging, task completion times, or general time tracking.
 
@@ -6934,7 +7055,7 @@ console.log(specificDuration); // Returns "22 days, 6 h, 3 min, 15 sec, 0 ms"
 
 > **printTable**(`data`, `options?`): `void`
 
-Defined in: [journalism-format/src/format/printTable.ts:39](https://github.com/nshiab/journalism-format/blob/v1.1.12/src/format/printTable.ts#L39)
+Defined in: [journalism-format/src/format/printTable.ts:39](https://github.com/nshiab/journalism-format/blob/v1.1.16/src/format/printTable.ts#L39)
 
 Prints a formatted table to the console with support for word wrapping within cells.
 Unlike console.table(), this function properly handles multi-line content within cells,
@@ -7005,7 +7126,7 @@ printTable([types, ...data], { typesRowIndex: 0 });
 
 > **round**(`number`, `options?`): `number`
 
-Defined in: [journalism-format/src/format/round.ts:72](https://github.com/nshiab/journalism-format/blob/v1.1.12/src/format/round.ts#L72)
+Defined in: [journalism-format/src/format/round.ts:72](https://github.com/nshiab/journalism-format/blob/v1.1.16/src/format/round.ts#L72)
 
 Rounds a number based on specified criteria: a fixed number of decimal places, to the nearest integer multiple, or to a specific number of significant digits. This function provides flexible rounding capabilities essential for data presentation and numerical accuracy.
 
@@ -7119,7 +7240,7 @@ try {
 
 > **distance**(`lon1`, `lat1`, `lon2`, `lat2`, `options?`): `number`
 
-Defined in: [journalism-geo/src/geo/distance.ts:33](https://github.com/nshiab/journalism-geo/blob/v1.0.26/src/geo/distance.ts#L33)
+Defined in: [journalism-geo/src/geo/distance.ts:33](https://github.com/nshiab/journalism-geo/blob/v1.0.30/src/geo/distance.ts#L33)
 
 Calculates the Haversine distance between two geographical points (longitude and latitude) in kilometers. The Haversine formula is used to determine the great-circle distance between two points on a sphere given their longitudes and latitudes.
 
@@ -7190,7 +7311,7 @@ console.log(roundedDist); // 504 km
 
 > **geoTo3D**(`lon`, `lat`, `radius`, `options`): \[`number`, `number`, `number`\]
 
-Defined in: [journalism-geo/src/geo/geoTo3D.ts:36](https://github.com/nshiab/journalism-geo/blob/v1.0.26/src/geo/geoTo3D.ts#L36)
+Defined in: [journalism-geo/src/geo/geoTo3D.ts:36](https://github.com/nshiab/journalism-geo/blob/v1.0.30/src/geo/geoTo3D.ts#L36)
 
 Converts geographical coordinates (longitude and latitude) into 3D Cartesian (x, y, z) coordinates based on a specified radius.
 
@@ -7263,7 +7384,7 @@ console.log(earthCoords); // Expected output: { x: 0, y: 6371, z: 0 } (for 0,0 l
 
 > **geoTo3D**(`lon`, `lat`, `radius`, `options?`): `object`
 
-Defined in: [journalism-geo/src/geo/geoTo3D.ts:36](https://github.com/nshiab/journalism-geo/blob/v1.0.26/src/geo/geoTo3D.ts#L36)
+Defined in: [journalism-geo/src/geo/geoTo3D.ts:36](https://github.com/nshiab/journalism-geo/blob/v1.0.30/src/geo/geoTo3D.ts#L36)
 
 Converts geographical coordinates (longitude and latitude) into 3D Cartesian (x, y, z) coordinates based on a specified radius.
 
@@ -7350,7 +7471,7 @@ console.log(earthCoords); // Expected output: { x: 0, y: 6371, z: 0 } (for 0,0 l
 
 > **geoToBlender**(`geojsonPath`, `projection`, `outputPath`, `options?`): `Promise`\<`string`\>
 
-Defined in: [journalism-geo/src/geo/geoToBlender.ts:138](https://github.com/nshiab/journalism-geo/blob/v1.0.26/src/geo/geoToBlender.ts#L138)
+Defined in: [journalism-geo/src/geo/geoToBlender.ts:138](https://github.com/nshiab/journalism-geo/blob/v1.0.30/src/geo/geoToBlender.ts#L138)
 
 Converts GeoJSON borders into an OBJ file that can be imported in Blender.
 
@@ -7445,7 +7566,7 @@ await geoToBlender(geojsonPath, projection, "./output/canada.obj", {
 
 > **geoToBlenderPoint**(`lon`, `lat`, `projection`, `options?`): `object`
 
-Defined in: [journalism-geo/src/geo/geoToBlenderPoint.ts:37](https://github.com/nshiab/journalism-geo/blob/v1.0.26/src/geo/geoToBlenderPoint.ts#L37)
+Defined in: [journalism-geo/src/geo/geoToBlenderPoint.ts:37](https://github.com/nshiab/journalism-geo/blob/v1.0.30/src/geo/geoToBlenderPoint.ts#L37)
 
 Converts one longitude/latitude coordinate into Blender coordinates.
 
@@ -7549,7 +7670,7 @@ const point = geoToBlenderPoint(-73.5674, 45.5019, projection, {
 
 > **geoToBlenderPoint**(`lon`, `lat`, `projection`, `options`): \[`number`, `number`, `number`\]
 
-Defined in: [journalism-geo/src/geo/geoToBlenderPoint.ts:37](https://github.com/nshiab/journalism-geo/blob/v1.0.26/src/geo/geoToBlenderPoint.ts#L37)
+Defined in: [journalism-geo/src/geo/geoToBlenderPoint.ts:37](https://github.com/nshiab/journalism-geo/blob/v1.0.30/src/geo/geoToBlenderPoint.ts#L37)
 
 Converts one longitude/latitude coordinate into Blender coordinates.
 
@@ -7636,7 +7757,7 @@ const point = geoToBlenderPoint(-73.5674, 45.5019, "orthographic", {
 
 > **getClosest**\<`T`\>(`lon`, `lat`, `geoItems`, `getItemLon`, `getItemLat`, `options?`): `T`
 
-Defined in: [journalism-geo/src/geo/getClosest.ts:88](https://github.com/nshiab/journalism-geo/blob/v1.0.26/src/geo/getClosest.ts#L88)
+Defined in: [journalism-geo/src/geo/getClosest.ts:88](https://github.com/nshiab/journalism-geo/blob/v1.0.30/src/geo/getClosest.ts#L88)
 
 Finds the geographical item closest to a given reference point (longitude and latitude) from a list of geographical items.
 
@@ -7756,7 +7877,7 @@ console.log(closestPark);
 
 > **getClosest**\<`T`\>(`lon`, `lat`, `geoItems`, `getItemLon`, `getItemLat`, `options`): `T` & `object`
 
-Defined in: [journalism-geo/src/geo/getClosest.ts:88](https://github.com/nshiab/journalism-geo/blob/v1.0.26/src/geo/getClosest.ts#L88)
+Defined in: [journalism-geo/src/geo/getClosest.ts:88](https://github.com/nshiab/journalism-geo/blob/v1.0.30/src/geo/getClosest.ts#L88)
 
 Finds the geographical item closest to a given reference point and adds distance to the properties object.
 
@@ -7820,7 +7941,7 @@ The closest item with distance added to its properties object.
 
 > **getClosest**\<`T`\>(`lon`, `lat`, `geoItems`, `getItemLon`, `getItemLat`, `options`): `T` & `object`
 
-Defined in: [journalism-geo/src/geo/getClosest.ts:88](https://github.com/nshiab/journalism-geo/blob/v1.0.26/src/geo/getClosest.ts#L88)
+Defined in: [journalism-geo/src/geo/getClosest.ts:88](https://github.com/nshiab/journalism-geo/blob/v1.0.30/src/geo/getClosest.ts#L88)
 
 Finds the geographical item closest to a given reference point and adds distance directly to the item.
 
@@ -7886,9 +8007,11 @@ The closest item with distance added directly to the item.
 
 > **getGeoTiffDetails**(`path`): `Promise`\<\{ `bbox`: `number`[]; `bboxHeight`: `number`; `bboxWidth`: `number`; `image`: `GeoTIFFImage`; `pixelHeight`: `number`; `pixelWidth`: `number`; \}\>
 
-Defined in: [journalism-geo/src/geo/getGeoTiffDetails.ts:25](https://github.com/nshiab/journalism-geo/blob/v1.0.26/src/geo/getGeoTiffDetails.ts#L25)
+Defined in: [journalism-geo/src/geo/getGeoTiffDetails.ts:29](https://github.com/nshiab/journalism-geo/blob/v1.0.30/src/geo/getGeoTiffDetails.ts#L29)
 
 Extracts detailed information from a GeoTIFF file, which can then be used with the `getGeoTiffValues` function.
+The image reads pixels from disk on demand. Keep the source file at its original
+location and unchanged until you finish reading pixels.
 
 #### Parameters
 
@@ -7896,7 +8019,7 @@ Extracts detailed information from a GeoTIFF file, which can then be used with t
 
 `string`
 
-The absolute path to the GeoTIFF file.
+Path to the GeoTIFF file. Relative paths are resolved when called.
 
 #### Returns
 
@@ -7926,7 +8049,7 @@ console.log(value) // 255
 
 > **getGeoTiffValues**(`lat`, `lon`, `geoTiffDetails`): `Promise`\<`Uint8Array`\<`ArrayBufferLike`\> \| `Uint16Array`\<`ArrayBufferLike`\> \| `Uint32Array`\<`ArrayBufferLike`\> \| `Int8Array`\<`ArrayBufferLike`\> \| `Int16Array`\<`ArrayBufferLike`\> \| `Int32Array`\<`ArrayBufferLike`\> \| `Float32Array`\<`ArrayBufferLike`\> \| `Float64Array`\<`ArrayBufferLike`\>\>
 
-Defined in: [journalism-geo/src/geo/getGeoTiffValues.ts:31](https://github.com/nshiab/journalism-geo/blob/v1.0.26/src/geo/getGeoTiffValues.ts#L31)
+Defined in: [journalism-geo/src/geo/getGeoTiffValues.ts:31](https://github.com/nshiab/journalism-geo/blob/v1.0.30/src/geo/getGeoTiffValues.ts#L31)
 
 Extracts values at specific latitude and longitude coordinates from a GeoTIFF image. This function works in conjunction with the `getGeoTiffDetails` function, using the details returned by it.
 
@@ -7998,7 +8121,7 @@ If the coordinates are outside the GeoTIFF's bounding box or if there's an issue
 
 > **styledLayerDescriptor**(`layer`, `colorScale`): `string`
 
-Defined in: [journalism-geo/src/geo/styledLayerDescriptor.ts:33](https://github.com/nshiab/journalism-geo/blob/v1.0.26/src/geo/styledLayerDescriptor.ts#L33)
+Defined in: [journalism-geo/src/geo/styledLayerDescriptor.ts:33](https://github.com/nshiab/journalism-geo/blob/v1.0.30/src/geo/styledLayerDescriptor.ts#L33)
 
 Generates an OpenGIS Styled Layer Descriptor (SLD) XML string, encoded for use in a URL. This function is particularly useful for dynamically styling Web Map Service (WMS) layers, allowing for custom color scales and visual representations of geospatial data directly through the WMS request.
 
@@ -8051,7 +8174,7 @@ console.log(url);
 
 > **deleteFromBucket**(`destination`, `options?`): `Promise`\<`void`\>
 
-Defined in: [journalism-google/src/google/deleteFromBucket.ts:38](https://github.com/nshiab/journalism-google/blob/v2.0.0/src/google/deleteFromBucket.ts#L38)
+Defined in: [journalism-google/src/google/deleteFromBucket.ts:39](https://github.com/nshiab/journalism-google/blob/v2.0.5/src/google/deleteFromBucket.ts#L39)
 
 Deletes a specified file from a Google Cloud Storage (GCS) bucket.
 
@@ -8076,6 +8199,12 @@ Optional configuration for the deletion operation.
 `string`
 
 The name of the Google Cloud Storage bucket. If not provided, it defaults to the `BUCKET_NAME` environment variable.
+
+###### credentials?
+
+`string` \| \{ `email`: `string`; `privateKey`: `string`; \}
+
+A service-account JSON file path or the service-account email and private key.
 
 ###### project?
 
@@ -8121,7 +8250,7 @@ await deleteFromBucket("reports/2023-summary.pdf", {
 
 > **downloadFromBucket**(`source`, `destination`, `options?`): `Promise`\<`void`\>
 
-Defined in: [journalism-google/src/google/downloadFromBucket.ts:49](https://github.com/nshiab/journalism-google/blob/v2.0.0/src/google/downloadFromBucket.ts#L49)
+Defined in: [journalism-google/src/google/downloadFromBucket.ts:50](https://github.com/nshiab/journalism-google/blob/v2.0.5/src/google/downloadFromBucket.ts#L50)
 
 Downloads a file from a Google Cloud Storage (GCS) bucket to a specified local path. This function provides robust handling for existing local files, allowing you to skip downloads or overwrite files as needed.
 
@@ -8152,6 +8281,12 @@ Optional configuration for the download operation.
 `string`
 
 The name of the Google Cloud Storage bucket. If not provided, it defaults to the `BUCKET_NAME` environment variable.
+
+###### credentials?
+
+`string` \| \{ `email`: `string`; `privateKey`: `string`; \}
+
+A service-account JSON file path or the service-account email and private key.
 
 ###### overwrite?
 
@@ -8211,7 +8346,7 @@ await downloadFromBucket("configs/app-settings.json", "./local-configs/settings.
 
 > **filesInBucket**(`options?`): `Promise`\<`string`[]\>
 
-Defined in: [journalism-google/src/google/filesInBucket.ts:47](https://github.com/nshiab/journalism-google/blob/v2.0.0/src/google/filesInBucket.ts#L47)
+Defined in: [journalism-google/src/google/filesInBucket.ts:48](https://github.com/nshiab/journalism-google/blob/v2.0.5/src/google/filesInBucket.ts#L48)
 
 Lists files within a Google Cloud Storage (GCS) bucket. You can list all files in the bucket or narrow down the results to a specific folder. The function can also return the full Google Storage URIs for each file.
 
@@ -8228,6 +8363,12 @@ Optional configuration for listing files.
 `string`
 
 The name of the Google Cloud Storage bucket. If not provided, it defaults to the `BUCKET_NAME` environment variable.
+
+###### credentials?
+
+`string` \| \{ `email`: `string`; `privateKey`: `string`; \}
+
+A service-account JSON file path or the service-account email and private key.
 
 ###### folder?
 
@@ -8293,11 +8434,12 @@ console.log("Files from specific bucket:", specificBucketFiles);
 
 > **getSheetData**(`sheetUrl`, `options`): `Promise`\<`string`\>
 
-Defined in: [journalism-google/src/google/getSheetData.ts:62](https://github.com/nshiab/journalism-google/blob/v2.0.0/src/google/getSheetData.ts#L62)
+Defined in: [journalism-google/src/google/getSheetData.ts:64](https://github.com/nshiab/journalism-google/blob/v2.0.5/src/google/getSheetData.ts#L64)
 
 Retrieves data from a Google Sheet.
 
-By default, this function attempts to authenticate using environment variables (`GOOGLE_PRIVATE_KEY` for the API key and `GOOGLE_SERVICE_ACCOUNT_EMAIL` for the service account email). Alternatively, you can use `GOOGLE_APPLICATION_CREDENTIALS` pointing to a service account JSON file. For detailed instructions on setting up credentials, refer to the `node-google-spreadsheet` authentication guide: [https://theoephraim.github.io/node-google-spreadsheet/#/guides/authentication](https://theoephraim.github.io/node-google-spreadsheet/#/guides/authentication).
+Pass `options.credentials` to choose a service account for this call. By default, the function reads the service-account file configured through `GOOGLE_APPLICATION_CREDENTIALS` or uses `GOOGLE_SERVICE_ACCOUNT_EMAIL` and `GOOGLE_PRIVATE_KEY`.
+See the [node-google-spreadsheet authentication guide](https://theoephraim.github.io/node-google-spreadsheet/#/guides/authentication) for service-account setup instructions.
 
 ##### Parameters
 
@@ -8322,6 +8464,12 @@ Name of the environment variable containing the service-account email. Defaults 
 `string`
 
 Name of the environment variable containing the service-account private key. Defaults to `GOOGLE_PRIVATE_KEY`.
+
+###### credentials?
+
+`string` \| \{ `email`: `string`; `privateKey`: `string`; \}
+
+A service-account JSON file path or the service-account email and private key.
 
 ###### csv
 
@@ -8391,11 +8539,12 @@ console.log(dataWithCustomCredentials);
 
 > **getSheetData**(`sheetUrl`, `options?`): `Promise`\<`Record`\<`string`, `string`\>[]\>
 
-Defined in: [journalism-google/src/google/getSheetData.ts:62](https://github.com/nshiab/journalism-google/blob/v2.0.0/src/google/getSheetData.ts#L62)
+Defined in: [journalism-google/src/google/getSheetData.ts:64](https://github.com/nshiab/journalism-google/blob/v2.0.5/src/google/getSheetData.ts#L64)
 
 Retrieves data from a Google Sheet.
 
-By default, this function attempts to authenticate using environment variables (`GOOGLE_PRIVATE_KEY` for the API key and `GOOGLE_SERVICE_ACCOUNT_EMAIL` for the service account email). Alternatively, you can use `GOOGLE_APPLICATION_CREDENTIALS` pointing to a service account JSON file. For detailed instructions on setting up credentials, refer to the `node-google-spreadsheet` authentication guide: [https://theoephraim.github.io/node-google-spreadsheet/#/guides/authentication](https://theoephraim.github.io/node-google-spreadsheet/#/guides/authentication).
+Pass `options.credentials` to choose a service account for this call. By default, the function reads the service-account file configured through `GOOGLE_APPLICATION_CREDENTIALS` or uses `GOOGLE_SERVICE_ACCOUNT_EMAIL` and `GOOGLE_PRIVATE_KEY`.
+See the [node-google-spreadsheet authentication guide](https://theoephraim.github.io/node-google-spreadsheet/#/guides/authentication) for service-account setup instructions.
 
 ##### Parameters
 
@@ -8420,6 +8569,12 @@ Name of the environment variable containing the service-account email. Defaults 
 `string`
 
 Name of the environment variable containing the service-account private key. Defaults to `GOOGLE_PRIVATE_KEY`.
+
+###### credentials?
+
+`string` \| \{ `email`: `string`; `privateKey`: `string`; \}
+
+A service-account JSON file path or the service-account email and private key.
 
 ###### csv?
 
@@ -8491,7 +8646,7 @@ console.log(dataWithCustomCredentials);
 
 > **inBucket**(`destination`, `options?`): `Promise`\<`boolean`\>
 
-Defined in: [journalism-google/src/google/inBucket.ts:41](https://github.com/nshiab/journalism-google/blob/v2.0.0/src/google/inBucket.ts#L41)
+Defined in: [journalism-google/src/google/inBucket.ts:42](https://github.com/nshiab/journalism-google/blob/v2.0.5/src/google/inBucket.ts#L42)
 
 Checks if a specified file exists within a Google Cloud Storage (GCS) bucket. This function provides a straightforward way to verify the presence of a file in your GCS infrastructure, which is useful for conditional operations, data validation, or status checks.
 
@@ -8514,6 +8669,12 @@ Optional settings for configuring the GCS client.
 `string`
 
 The name of the Google Cloud Storage bucket. If not provided, it defaults to the `BUCKET_NAME` environment variable.
+
+###### credentials?
+
+`string` \| \{ `email`: `string`; `privateKey`: `string`; \}
+
+A service-account JSON file path or the service-account email and private key.
 
 ###### project?
 
@@ -8560,16 +8721,15 @@ if (existsInSpecificBucket) {
 
 > **openSpreadsheet**(`spreadsheetUrl`, `options?`): `Promise`\<\{ `sheetId?`: `number`; `spreadsheet`: `GoogleSpreadsheet`; \}\>
 
-Defined in: [journalism-google/src/google/openSpreadsheet.ts:59](https://github.com/nshiab/journalism-google/blob/v2.0.0/src/google/openSpreadsheet.ts#L59)
+Defined in: [journalism-google/src/google/openSpreadsheet.ts:65](https://github.com/nshiab/journalism-google/blob/v2.0.5/src/google/openSpreadsheet.ts#L65)
 
 Opens a Google spreadsheet and returns its loaded representation. When the
 URL identifies a specific tab with a `gid`, that ID is also returned as
 `sheetId`; otherwise, `sheetId` is undefined.
 
-By default, authentication uses `GOOGLE_SERVICE_ACCOUNT_EMAIL` and
-`GOOGLE_PRIVATE_KEY`. Alternatively, `GOOGLE_APPLICATION_CREDENTIALS` can
-point to a service-account JSON file. Credentials passed through
-`options.credentials` take precedence over both environment-based methods.
+`options.credentials` takes precedence over a service-account JSON file
+configured through `GOOGLE_APPLICATION_CREDENTIALS` and the
+`GOOGLE_SERVICE_ACCOUNT_EMAIL` and `GOOGLE_PRIVATE_KEY` environment variables.
 The service account must have access to the spreadsheet.
 
 To learn what you can do with the returned `spreadsheet`, refer to the
@@ -8606,17 +8766,9 @@ service-account private key. Defaults to `GOOGLE_PRIVATE_KEY`.
 
 ###### credentials?
 
-\{ `email`: `string`; `privateKey`: `string`; \}
+`string` \| \{ `email`: `string`; `privateKey`: `string`; \}
 
-Explicit Google service-account credentials.
-
-###### credentials.email
-
-`string`
-
-###### credentials.privateKey
-
-`string`
+A service-account JSON file path or the service-account email and private key.
 
 #### Returns
 
@@ -8647,6 +8799,14 @@ const { spreadsheet } = await openSpreadsheet(spreadsheetUrl, {
 });
 ```
 
+**Open a spreadsheet using a service-account JSON file for this call.**
+
+```ts
+const { spreadsheet } = await openSpreadsheet(spreadsheetUrl, {
+  credentials: "./sheets-service-account.json",
+});
+```
+
 **Access the tab selected by a URL containing a gid.**
 
 ```ts
@@ -8662,10 +8822,12 @@ const sheet = sheetId === undefined
 
 > **pushToSheet**(`data`, `sheetUrl`, `options?`): `Promise`\<`void`\>
 
-Defined in: [journalism-google/src/google/pushToSheet.ts:67](https://github.com/nshiab/journalism-google/blob/v2.0.0/src/google/pushToSheet.ts#L67)
+Defined in: [journalism-google/src/google/pushToSheet.ts:69](https://github.com/nshiab/journalism-google/blob/v2.0.5/src/google/pushToSheet.ts#L69)
 
 Writes data to a Google Sheets tab, either replacing its contents or
 appending rows. The tab can be selected by the URL's `gid` or by title.
+In overwrite mode, the tab expands as needed for headers and metadata
+before its contents are cleared.
 If a titled tab does not exist, creation must be explicitly enabled with
 `create: true`. In append mode, column headers are detected automatically
 within the first 100 rows of the tab.
@@ -8707,19 +8869,11 @@ defaults to `false`.
 
 ###### credentials?
 
-\{ `email`: `string`; `privateKey`: `string`; \}
+`string` \| \{ `email`: `string`; `privateKey`: `string`; \}
 
-Explicit Google service-account credentials.
+A service-account JSON file path or the service-account email and private key.
 These values override `GOOGLE_APPLICATION_CREDENTIALS`,
 `GOOGLE_SERVICE_ACCOUNT_EMAIL`, and `GOOGLE_PRIVATE_KEY`.
-
-###### credentials.email
-
-`string`
-
-###### credentials.privateKey
-
-`string`
 
 ###### lastUpdate?
 
@@ -8798,7 +8952,7 @@ await pushToSheet(data, sheetUrl, {
 
 > **toBucket**(`file`, `destination`, `options?`): `Promise`\<`string`\>
 
-Defined in: [journalism-google/src/google/toBucket.ts:70](https://github.com/nshiab/journalism-google/blob/v2.0.0/src/google/toBucket.ts#L70)
+Defined in: [journalism-google/src/google/toBucket.ts:80](https://github.com/nshiab/journalism-google/blob/v2.0.5/src/google/toBucket.ts#L80)
 
 Uploads a local file to a Google Cloud Storage (GCS) bucket and returns the URI of the uploaded file. This function provides robust control over the upload process, including options for skipping uploads if the file already exists, overwriting existing files, and setting custom metadata.
 
@@ -8829,6 +8983,12 @@ Optional settings to customize the upload behavior.
 `string`
 
 The name of the Google Cloud Storage bucket. If not provided, it defaults to the `BUCKET_NAME` environment variable.
+
+###### credentials?
+
+`string` \| \{ `email`: `string`; `privateKey`: `string`; \}
+
+A service-account JSON file path or the service-account email and private key.
 
 ###### metadata?
 
@@ -8915,7 +9075,7 @@ console.log(uriExplicit);
 
 > **addClusters**\<`T`\>(`data`, `minDistance`, `minNeighbours`, `distance`, `options?`): asserts data is (T & \{ clusterId: string \| null; clusterType: "core" \| "border" \| "noise" \})\[\]
 
-Defined in: [journalism-statistics/src/statistics/addClusters.ts:65](https://github.com/nshiab/journalism-statistics/blob/v1.5.9/src/statistics/addClusters.ts#L65)
+Defined in: [journalism-statistics/src/statistics/addClusters.ts:65](https://github.com/nshiab/journalism-statistics/blob/v1.5.13/src/statistics/addClusters.ts#L65)
 
 Groups data points into clusters using the DBSCAN (Density-Based Spatial Clustering of Applications with Noise) algorithm. This method is particularly effective at identifying clusters of arbitrary shapes and handling noise in the data.
 
@@ -9026,7 +9186,7 @@ console.log(data);
 
 > **addMahalanobisDistance**\<`T`\>(`origin`, `data`, `options`): (`T` & `object`)[]
 
-Defined in: [journalism-statistics/src/statistics/addMahalanobisDistance.ts:65](https://github.com/nshiab/journalism-statistics/blob/v1.5.9/src/statistics/addMahalanobisDistance.ts#L65)
+Defined in: [journalism-statistics/src/statistics/addMahalanobisDistance.ts:65](https://github.com/nshiab/journalism-statistics/blob/v1.5.13/src/statistics/addMahalanobisDistance.ts#L65)
 
 Calculates the Mahalanobis distance for each object in an array relative to a specified origin point.
 
@@ -9128,7 +9288,7 @@ console.log(wines);
 
 > **addMahalanobisDistance**\<`T`\>(`origin`, `data`, `options?`): (`T` & `object`)[]
 
-Defined in: [journalism-statistics/src/statistics/addMahalanobisDistance.ts:65](https://github.com/nshiab/journalism-statistics/blob/v1.5.9/src/statistics/addMahalanobisDistance.ts#L65)
+Defined in: [journalism-statistics/src/statistics/addMahalanobisDistance.ts:65](https://github.com/nshiab/journalism-statistics/blob/v1.5.13/src/statistics/addMahalanobisDistance.ts#L65)
 
 Calculates the Mahalanobis distance for each object in an array relative to a specified origin point (without similarity scores).
 
@@ -9178,7 +9338,7 @@ The input data array with mahaDist properties added to each object.
 
 > **addZScore**\<`T`, `K`\>(`data`, `variable`, `options`): (`T` & `{ [P in string]: number }`)[]
 
-Defined in: [journalism-statistics/src/statistics/addZScore.ts:56](https://github.com/nshiab/journalism-statistics/blob/v1.5.9/src/statistics/addZScore.ts#L56)
+Defined in: [journalism-statistics/src/statistics/addZScore.ts:56](https://github.com/nshiab/journalism-statistics/blob/v1.5.13/src/statistics/addZScore.ts#L56)
 
 Calculates the Z-score for a specific numeric variable within an array of objects and adds it as a new property to each object. The Z-score is a statistical measure that indicates how many standard deviations a data point is from the mean of the dataset.
 
@@ -9273,7 +9433,7 @@ console.log(studentData);
 
 > **addZScore**\<`T`\>(`data`, `variable`, `options?`): (`T` & `object`)[]
 
-Defined in: [journalism-statistics/src/statistics/addZScore.ts:56](https://github.com/nshiab/journalism-statistics/blob/v1.5.9/src/statistics/addZScore.ts#L56)
+Defined in: [journalism-statistics/src/statistics/addZScore.ts:56](https://github.com/nshiab/journalism-statistics/blob/v1.5.13/src/statistics/addZScore.ts#L56)
 
 Calculates the Z-score for a specific numeric variable within an array of objects using the default 'zScore' key name.
 
@@ -9317,7 +9477,7 @@ The input data array with zScore properties added to each object.
 
 > **euclidianDistance**(`x1`, `y1`, `x2`, `y2`): `number`
 
-Defined in: [journalism-statistics/src/statistics/euclidianDistance.ts:33](https://github.com/nshiab/journalism-statistics/blob/v1.5.9/src/statistics/euclidianDistance.ts#L33)
+Defined in: [journalism-statistics/src/statistics/euclidianDistance.ts:33](https://github.com/nshiab/journalism-statistics/blob/v1.5.13/src/statistics/euclidianDistance.ts#L33)
 
 Calculates the Euclidean distance between two points in a 2D Cartesian coordinate system. The Euclidean distance is the shortest straight-line distance between two points, often referred to as the "as the crow flies" distance.
 
@@ -9381,7 +9541,7 @@ console.log(dist3); // 0
 
 > **generateCirPath**(`startValue`, `a`, `b`, `sigma`, `years`, `periodsPerYear`): `number`[]
 
-Defined in: [journalism-statistics/src/statistics/generateCirPath.ts:35](https://github.com/nshiab/journalism-statistics/blob/v1.5.9/src/statistics/generateCirPath.ts#L35)
+Defined in: [journalism-statistics/src/statistics/generateCirPath.ts:35](https://github.com/nshiab/journalism-statistics/blob/v1.5.13/src/statistics/generateCirPath.ts#L35)
 
 Generates a path of values following the Cox-Ingersoll-Ross (CIR) model.
 
@@ -9460,7 +9620,7 @@ const path = generateCirPath(initialRate, a, b, sigma, 1, 12);
 
 > **generateGbmPath**(`startValue`, `mu`, `sigma`, `years`, `periodsPerYear`): `number`[]
 
-Defined in: [journalism-statistics/src/statistics/generateGbmPath.ts:38](https://github.com/nshiab/journalism-statistics/blob/v1.5.9/src/statistics/generateGbmPath.ts#L38)
+Defined in: [journalism-statistics/src/statistics/generateGbmPath.ts:38](https://github.com/nshiab/journalism-statistics/blob/v1.5.13/src/statistics/generateGbmPath.ts#L38)
 
 Generates a simulated path for an asset using the Geometric Brownian Motion (GBM) model.
 
@@ -9534,7 +9694,7 @@ console.log(`Simulated path: ${path.map(v => v.toFixed(2)).join(', ')}`);
 
 > **getCholeskyMatrix**(`matrix`, `jitter?`): `number`[][]
 
-Defined in: [journalism-statistics/src/statistics/getCholeskyMatrix.ts:9](https://github.com/nshiab/journalism-statistics/blob/v1.5.9/src/statistics/getCholeskyMatrix.ts#L9)
+Defined in: [journalism-statistics/src/statistics/getCholeskyMatrix.ts:9](https://github.com/nshiab/journalism-statistics/blob/v1.5.13/src/statistics/getCholeskyMatrix.ts#L9)
 
 Performs Cholesky Decomposition on a symmetric, positive-definite covariance matrix.
 
@@ -9564,7 +9724,7 @@ A lower triangular matrix L.
 
 > **getCirParameters**(`values`, `periodsPerYear`): `object`
 
-Defined in: [journalism-statistics/src/statistics/getCirParameters.ts:26](https://github.com/nshiab/journalism-statistics/blob/v1.5.9/src/statistics/getCirParameters.ts#L26)
+Defined in: [journalism-statistics/src/statistics/getCirParameters.ts:26](https://github.com/nshiab/journalism-statistics/blob/v1.5.13/src/statistics/getCirParameters.ts#L26)
 
 Estimates the parameters of the Cox-Ingersoll-Ross (CIR) model based on historical values using ordinary least squares on the discretized process.
 
@@ -9626,7 +9786,7 @@ const { a, b, sigma } = getCirParameters(rates, periodsPerYear);
 
 > **getCorrelatedShocks**(`L`, `Z`): `number`[]
 
-Defined in: [journalism-statistics/src/statistics/getCorrelatedShocks.ts:9](https://github.com/nshiab/journalism-statistics/blob/v1.5.9/src/statistics/getCorrelatedShocks.ts#L9)
+Defined in: [journalism-statistics/src/statistics/getCorrelatedShocks.ts:9](https://github.com/nshiab/journalism-statistics/blob/v1.5.13/src/statistics/getCorrelatedShocks.ts#L9)
 
 Multiplies a lower triangular Cholesky matrix (L) by a vector of independent standard normal random variables (Z).
 
@@ -9656,7 +9816,7 @@ An array of correlated random variables.
 
 > **getCorrelationMatrix**(`data`, `options?`): `number`[][]
 
-Defined in: [journalism-statistics/src/statistics/getCorrelationMatrix.ts:48](https://github.com/nshiab/journalism-statistics/blob/v1.5.9/src/statistics/getCorrelationMatrix.ts#L48)
+Defined in: [journalism-statistics/src/statistics/getCorrelationMatrix.ts:48](https://github.com/nshiab/journalism-statistics/blob/v1.5.13/src/statistics/getCorrelationMatrix.ts#L48)
 
 Computes the correlation matrix for a given dataset. The correlation matrix is a square matrix that describes the correlation between each pair of variables in a dataset.
 
@@ -9727,7 +9887,7 @@ console.log(invertedMatrix2x2);
 
 > **getCovarianceMatrix**(`data`, `options?`): `number`[][]
 
-Defined in: [journalism-statistics/src/statistics/getCovarianceMatrix.ts:103](https://github.com/nshiab/journalism-statistics/blob/v1.5.9/src/statistics/getCovarianceMatrix.ts#L103)
+Defined in: [journalism-statistics/src/statistics/getCovarianceMatrix.ts:103](https://github.com/nshiab/journalism-statistics/blob/v1.5.13/src/statistics/getCovarianceMatrix.ts#L103)
 
 Computes the covariance matrix for a given dataset. The covariance matrix is a square matrix that describes the covariance between each pair of variables in a dataset.
 
@@ -9859,7 +10019,7 @@ console.log(invertedMatrix4x4);
 
 > **getGbmParameters**(`values`, `periodsPerYear`): `object`
 
-Defined in: [journalism-statistics/src/statistics/getGbmParameters.ts:27](https://github.com/nshiab/journalism-statistics/blob/v1.5.9/src/statistics/getGbmParameters.ts#L27)
+Defined in: [journalism-statistics/src/statistics/getGbmParameters.ts:27](https://github.com/nshiab/journalism-statistics/blob/v1.5.13/src/statistics/getGbmParameters.ts#L27)
 
 Calculates the parameters (drift `mu` and volatility `sigma`) for a Geometric Brownian Motion (GBM) model based on historical data.
 
@@ -9915,7 +10075,7 @@ console.log(`Annualized Volatility (sigma): ${sigma.toFixed(4)}`);
 
 > **getMahalanobisDistance**(`x1`, `x2`, `invCovMatrix`): `number`
 
-Defined in: [journalism-statistics/src/statistics/getMahalanobisDistance.ts:59](https://github.com/nshiab/journalism-statistics/blob/v1.5.9/src/statistics/getMahalanobisDistance.ts#L59)
+Defined in: [journalism-statistics/src/statistics/getMahalanobisDistance.ts:59](https://github.com/nshiab/journalism-statistics/blob/v1.5.13/src/statistics/getMahalanobisDistance.ts#L59)
 
 Computes the Mahalanobis distance between two data points (`x1` and `x2`) given the inverted covariance matrix of the dataset. The Mahalanobis distance is a measure of the distance between a point and a distribution. It is a unitless measure. This function can handle data points of any dimension (i.e., with more than 2 coordinates).
 
@@ -10000,7 +10160,7 @@ console.log(`Mahalanobis Distance between point1 and point2: ${mahalanobisDist}`
 
 > **getSampleSizeMean**\<`T`\>(`data`, `key`, `confidenceLevel`, `marginOfError`, `options?`): `number`
 
-Defined in: [journalism-statistics/src/statistics/getSampleSizeMean.ts:74](https://github.com/nshiab/journalism-statistics/blob/v1.5.9/src/statistics/getSampleSizeMean.ts#L74)
+Defined in: [journalism-statistics/src/statistics/getSampleSizeMean.ts:74](https://github.com/nshiab/journalism-statistics/blob/v1.5.13/src/statistics/getSampleSizeMean.ts#L74)
 
 Calculates the required sample size for estimating a population mean with a specified confidence level and margin of error.
 
@@ -10117,7 +10277,7 @@ console.log(`For 99% confidence with a 5-point margin of error, sample ${require
 
 > **getSampleSizeProportion**(`populationSize`, `confidenceLevel`, `marginOfError`): `number`
 
-Defined in: [journalism-statistics/src/statistics/getSampleSizeProportion.ts:39](https://github.com/nshiab/journalism-statistics/blob/v1.5.9/src/statistics/getSampleSizeProportion.ts#L39)
+Defined in: [journalism-statistics/src/statistics/getSampleSizeProportion.ts:39](https://github.com/nshiab/journalism-statistics/blob/v1.5.13/src/statistics/getSampleSizeProportion.ts#L39)
 
 Calculates the required sample size for estimating a population proportion with a specified confidence level and margin of error.
 
@@ -10181,7 +10341,7 @@ console.log(`For a city survey with 95% confidence and 4% margin of error, you n
 
 > **invertMatrix**(`matrix`): `number`[][]
 
-Defined in: [journalism-statistics/src/statistics/invertMatrix.ts:47](https://github.com/nshiab/journalism-statistics/blob/v1.5.9/src/statistics/invertMatrix.ts#L47)
+Defined in: [journalism-statistics/src/statistics/invertMatrix.ts:47](https://github.com/nshiab/journalism-statistics/blob/v1.5.13/src/statistics/invertMatrix.ts#L47)
 
 Computes the inverse of a square matrix.
 
@@ -10248,7 +10408,7 @@ try {
 
 > **performChiSquaredGoodnessOfFitTest**\<`T`\>(`data`, `categoryKey`, `observedKey`, `expectedKey`): `object`
 
-Defined in: [journalism-statistics/src/statistics/performChiSquaredGoodnessOfFitTest.ts:103](https://github.com/nshiab/journalism-statistics/blob/v1.5.9/src/statistics/performChiSquaredGoodnessOfFitTest.ts#L103)
+Defined in: [journalism-statistics/src/statistics/performChiSquaredGoodnessOfFitTest.ts:103](https://github.com/nshiab/journalism-statistics/blob/v1.5.13/src/statistics/performChiSquaredGoodnessOfFitTest.ts#L103)
 
 Performs a Chi-Squared goodness of fit test to determine if observed frequencies match expected frequencies.
 
@@ -10400,7 +10560,7 @@ try {
 
 > **performChiSquaredIndependenceTest**\<`T`\>(`data`, `firstVariableKey`, `secondVariableKey`, `countKey`): `object`
 
-Defined in: [journalism-statistics/src/statistics/performChiSquaredIndependenceTest.ts:81](https://github.com/nshiab/journalism-statistics/blob/v1.5.9/src/statistics/performChiSquaredIndependenceTest.ts#L81)
+Defined in: [journalism-statistics/src/statistics/performChiSquaredIndependenceTest.ts:81](https://github.com/nshiab/journalism-statistics/blob/v1.5.13/src/statistics/performChiSquaredIndependenceTest.ts#L81)
 
 Performs a Chi-Squared independence test to determine if two categorical variables are statistically independent or associated.
 
@@ -10531,7 +10691,7 @@ if (result.pValue < 0.01) {
 
 > **performPairedTTest**\<`T`\>(`pairedData`, `firstVariableKey`, `secondVariableKey`, `options?`): `object`
 
-Defined in: [journalism-statistics/src/statistics/performPairedTTest.ts:81](https://github.com/nshiab/journalism-statistics/blob/v1.5.9/src/statistics/performPairedTTest.ts#L81)
+Defined in: [journalism-statistics/src/statistics/performPairedTTest.ts:81](https://github.com/nshiab/journalism-statistics/blob/v1.5.13/src/statistics/performPairedTTest.ts#L81)
 
 Performs a paired t-test for dependent means to determine if there is a significant difference between two related samples.
 
@@ -10685,7 +10845,7 @@ if (testResult.pValue < 0.05) {
 
 > **performTTest**\<`T`\>(`sampleData`, `variableKey`, `hypothesizedMean`, `options?`): `object`
 
-Defined in: [journalism-statistics/src/statistics/performTTest.ts:136](https://github.com/nshiab/journalism-statistics/blob/v1.5.9/src/statistics/performTTest.ts#L136)
+Defined in: [journalism-statistics/src/statistics/performTTest.ts:136](https://github.com/nshiab/journalism-statistics/blob/v1.5.13/src/statistics/performTTest.ts#L136)
 
 Performs a one-sample t-test for independent means to determine if a sample mean is significantly different from a hypothesized population mean.
 
@@ -10839,7 +10999,7 @@ if (testResult.pValue < 0.05) {
 
 > **performTwoSampleTTest**\<`T1`, `T2`, `K`\>(`group1Data`, `group2Data`, `variableKey`, `options?`): `object`
 
-Defined in: [journalism-statistics/src/statistics/performTwoSampleTTest.ts:101](https://github.com/nshiab/journalism-statistics/blob/v1.5.9/src/statistics/performTwoSampleTTest.ts#L101)
+Defined in: [journalism-statistics/src/statistics/performTwoSampleTTest.ts:101](https://github.com/nshiab/journalism-statistics/blob/v1.5.13/src/statistics/performTwoSampleTTest.ts#L101)
 
 Performs a two-sample t-test for independent means to determine if there is a significant difference between two independent groups.
 
@@ -11033,7 +11193,7 @@ if (testResult.pValue < 0.05) {
 
 > **performZTest**\<`T`\>(`populationData`, `sampleData`, `variableKey`, `options?`): `object`
 
-Defined in: [journalism-statistics/src/statistics/performZTest.ts:82](https://github.com/nshiab/journalism-statistics/blob/v1.5.9/src/statistics/performZTest.ts#L82)
+Defined in: [journalism-statistics/src/statistics/performZTest.ts:82](https://github.com/nshiab/journalism-statistics/blob/v1.5.13/src/statistics/performZTest.ts#L82)
 
 Performs a one-sample Z-test to determine if a sample mean is significantly different from a population mean.
 
@@ -11190,7 +11350,7 @@ if (testResult.pValue < 0.05) {
 
 > **stepCir**(`currentValue`, `a`, `b`, `sigma`, `dt`, `shock`): `number`
 
-Defined in: [journalism-statistics/src/statistics/stepCir.ts:13](https://github.com/nshiab/journalism-statistics/blob/v1.5.9/src/statistics/stepCir.ts#L13)
+Defined in: [journalism-statistics/src/statistics/stepCir.ts:13](https://github.com/nshiab/journalism-statistics/blob/v1.5.13/src/statistics/stepCir.ts#L13)
 
 Calculates the next value in a Cox-Ingersoll-Ross (CIR) process.
 
@@ -11244,7 +11404,7 @@ The next value in the process.
 
 > **stepGbm**(`currentValue`, `mu`, `sigma`, `dt`, `shock`): `number`
 
-Defined in: [journalism-statistics/src/statistics/stepGbm.ts:12](https://github.com/nshiab/journalism-statistics/blob/v1.5.9/src/statistics/stepGbm.ts#L12)
+Defined in: [journalism-statistics/src/statistics/stepGbm.ts:12](https://github.com/nshiab/journalism-statistics/blob/v1.5.13/src/statistics/stepGbm.ts#L12)
 
 Calculates the next value in a Geometric Brownian Motion (GBM) process.
 
@@ -11292,7 +11452,7 @@ The next value in the process.
 
 > **downloadCSV**(`data`, `filename`): `void`
 
-Defined in: [journalism-web/src/web/downloadCsv.ts:28](https://github.com/nshiab/journalism-web/blob/v1.0.12/src/web/downloadCsv.ts#L28)
+Defined in: [journalism-web/src/web/downloadCsv.ts:28](https://github.com/nshiab/journalism-web/blob/v1.0.16/src/web/downloadCsv.ts#L28)
 
 Triggers a download of the provided data as a CSV (Comma Separated Values) file directly in the user's browser. This function is designed for client-side use, allowing web applications to generate and offer data exports without requiring server-side processing.
 
@@ -11341,7 +11501,7 @@ console.log("CSV download initiated.");
 
 > **zipToUrls**(`url`): `Promise`\<`string`[]\>
 
-Defined in: [journalism-web/src/web/zipToUrls.ts:24](https://github.com/nshiab/journalism-web/blob/v1.0.12/src/web/zipToUrls.ts#L24)
+Defined in: [journalism-web/src/web/zipToUrls.ts:24](https://github.com/nshiab/journalism-web/blob/v1.0.16/src/web/zipToUrls.ts#L24)
 
 Fetches a ZIP archive from a given URL, extracts all its contained files, and returns an array of object URLs for each extracted file.
 
@@ -11380,7 +11540,7 @@ document.body.appendChild(img);
 
 > **downloadFile**(`url`, `filePath`): `Promise`\<`void`\>
 
-Defined in: [journalism-web-scraping/src/web-scraping/downloadFile.ts:30](https://github.com/nshiab/journalism-web-scraping/blob/v2.0.8/src/web-scraping/downloadFile.ts#L30)
+Defined in: [journalism-web-scraping/src/web-scraping/downloadFile.ts:30](https://github.com/nshiab/journalism-web-scraping/blob/v2.0.12/src/web-scraping/downloadFile.ts#L30)
 
 Downloads a file from a given URL and saves it to a specified local path. This function is useful for programmatically fetching resources from the web, such as datasets, images, or documents.
 
@@ -11424,7 +11584,7 @@ console.log("Image downloaded successfully!");
 
 > **getHtmlTable**(`urlOrHtml`, `options?`): `Promise`\<`Record`\<`string`, `string`\>[]\>
 
-Defined in: [journalism-web-scraping/src/web-scraping/getHtmlTable.ts:43](https://github.com/nshiab/journalism-web-scraping/blob/v2.0.8/src/web-scraping/getHtmlTable.ts#L43)
+Defined in: [journalism-web-scraping/src/web-scraping/getHtmlTable.ts:43](https://github.com/nshiab/journalism-web-scraping/blob/v2.0.12/src/web-scraping/getHtmlTable.ts#L43)
 
 Extracts tabular data from an HTML table from a given URL or an HTML string and returns it as an array of objects. This function is particularly useful for scraping structured data from web pages.
 
@@ -11491,7 +11651,7 @@ console.log(dataFromHtml);
 
 > **getStatCanTable**(`pid`, `options?`): `Promise`\<`string` \| `Record`\<`string`, `string`\>[]\>
 
-Defined in: [journalism-web-scraping/src/web-scraping/getStatCanTable.ts:43](https://github.com/nshiab/journalism-web-scraping/blob/v2.0.8/src/web-scraping/getStatCanTable.ts#L43)
+Defined in: [journalism-web-scraping/src/web-scraping/getStatCanTable.ts:43](https://github.com/nshiab/journalism-web-scraping/blob/v2.0.12/src/web-scraping/getStatCanTable.ts#L43)
 
 Retrieves tabular data from Statistics Canada's website using a provided Product ID (PID). This function automates the process of fetching, unzipping, and parsing the CSV data directly from StatCan's API, making it easy to integrate official Canadian statistics into applications or analyses.
 
