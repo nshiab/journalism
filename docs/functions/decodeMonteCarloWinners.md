@@ -1,4 +1,4 @@
-[**Journalism v4.0.3**](../index.md)
+[**Journalism v4.0.4**](../index.md)
 
 ***
 
