@@ -1,6 +1,6 @@
 {
   "name": "@nshiab/journalism",
-  "version": "4.0.4",
+  "version": "4.0.5",
   "description": "Useful TypeScript functions for journalism projects.",
   "homepage": "https://nshiab.github.io/journalism/",
   "license": "MIT",

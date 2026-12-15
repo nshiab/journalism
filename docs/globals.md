@@ -1,8 +1,8 @@
-[**Journalism v4.0.4**](index.md)
+[**Journalism v4.0.5**](index.md)
 
 ***
 
-# Journalism v4.0.4
+# Journalism v4.0.5
 
 Combined API reference for `@nshiab/journalism` and `@nshiab/journalism/web`.
 

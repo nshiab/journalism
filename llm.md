@@ -1,4 +1,4 @@
-**Journalism v4.0.4**
+**Journalism v4.0.5**
 
 ***
 
