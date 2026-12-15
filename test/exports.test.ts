@@ -31,6 +31,8 @@ test("keeps browser exports separate from filesystem and service functions", () 
 });
 
 test("exposes the current Google API without deprecated functions or private helpers", () => {
+  expect(journalism.getBucketReadAccessToken).toBeTypeOf("function");
+  expect(web).not.toHaveProperty("getBucketReadAccessToken");
   expect(journalism.openSpreadsheet).toBeTypeOf("function");
   expect(journalism.getSheetData).toBeTypeOf("function");
   expect(journalism.pushToSheet).toBeTypeOf("function");

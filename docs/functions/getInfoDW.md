@@ -8,7 +8,7 @@
 
 > **getInfoDW**(`chartId`, `options?`): `Promise`\<`Response` \| `Record`\<`string`, `unknown`\>\>
 
-Defined in: [journalism-dataviz/src/dataviz/getInfoDW.ts:39](https://github.com/nshiab/journalism-dataviz/blob/v1.0.32/src/dataviz/getInfoDW.ts#L39)
+Defined in: [journalism-dataviz/src/dataviz/getInfoDW.ts:39](https://github.com/nshiab/journalism-dataviz/blob/v1.0.33/src/dataviz/getInfoDW.ts#L39)
 
 Gets information and settings for a Datawrapper chart, table, or map.
 

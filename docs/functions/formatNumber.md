@@ -8,7 +8,7 @@
 
 > **formatNumber**(`number`, `options?`): `string`
 
-Defined in: [journalism-format/src/format/formatNumber.ts:80](https://github.com/nshiab/journalism-format/blob/v1.1.16/src/format/formatNumber.ts#L80)
+Defined in: [journalism-format/src/format/formatNumber.ts:80](https://github.com/nshiab/journalism-format/blob/v1.1.17/src/format/formatNumber.ts#L80)
 
 Formats a number according to specified style, rounding, and display options. This versatile function can handle various numerical formatting needs.
 

@@ -38,6 +38,7 @@
 - [geoTo3D](https://raw.githubusercontent.com/nshiab/journalism/v4.0.4/docs/functions/geoTo3D.md): geoTo3D function
 - [geoToBlender](https://raw.githubusercontent.com/nshiab/journalism/v4.0.4/docs/functions/geoToBlender.md): geoToBlender function
 - [geoToBlenderPoint](https://raw.githubusercontent.com/nshiab/journalism/v4.0.4/docs/functions/geoToBlenderPoint.md): geoToBlenderPoint function
+- [getBucketReadAccessToken](https://raw.githubusercontent.com/nshiab/journalism/v4.0.4/docs/functions/getBucketReadAccessToken.md): getBucketReadAccessToken function
 - [getCholeskyMatrix](https://raw.githubusercontent.com/nshiab/journalism/v4.0.4/docs/functions/getCholeskyMatrix.md): getCholeskyMatrix function
 - [getCirParameters](https://raw.githubusercontent.com/nshiab/journalism/v4.0.4/docs/functions/getCirParameters.md): getCirParameters function
 - [getClosest](https://raw.githubusercontent.com/nshiab/journalism/v4.0.4/docs/functions/getClosest.md): getClosest function

@@ -1960,7 +1960,7 @@ console.log(`Meteorological season on December 1: ${meteorologicalSeasonDec}`); 
 
 > **getDataDW**(`chartId`, `options?`): `Promise`\<`unknown`\>
 
-Defined in: [journalism-dataviz/src/dataviz/getDataDW.ts:43](https://github.com/nshiab/journalism-dataviz/blob/v1.0.32/src/dataviz/getDataDW.ts#L43)
+Defined in: [journalism-dataviz/src/dataviz/getDataDW.ts:43](https://github.com/nshiab/journalism-dataviz/blob/v1.0.33/src/dataviz/getDataDW.ts#L43)
 
 Gets the data of a Datawrapper chart, table, or map.
 
@@ -2035,7 +2035,7 @@ console.log(data);
 
 > **getInfoDW**(`chartId`, `options?`): `Promise`\<`Response` \| `Record`\<`string`, `unknown`\>\>
 
-Defined in: [journalism-dataviz/src/dataviz/getInfoDW.ts:39](https://github.com/nshiab/journalism-dataviz/blob/v1.0.32/src/dataviz/getInfoDW.ts#L39)
+Defined in: [journalism-dataviz/src/dataviz/getInfoDW.ts:39](https://github.com/nshiab/journalism-dataviz/blob/v1.0.33/src/dataviz/getInfoDW.ts#L39)
 
 Gets information and settings for a Datawrapper chart, table, or map.
 
@@ -2102,7 +2102,7 @@ if (response instanceof Response) {
 
 > **logBarChart**\<`T`\>(`data`, `labels`, `values`, `options?`): `void`
 
-Defined in: [journalism-dataviz/src/dataviz/logBarChart.ts:52](https://github.com/nshiab/journalism-dataviz/blob/v1.0.32/src/dataviz/logBarChart.ts#L52)
+Defined in: [journalism-dataviz/src/dataviz/logBarChart.ts:52](https://github.com/nshiab/journalism-dataviz/blob/v1.0.33/src/dataviz/logBarChart.ts#L52)
 
 Generates and logs a text-based bar chart to the console. This function is useful for quickly visualizing data distributions or comparisons directly within a terminal or log output, without needing a graphical interface. It's particularly effective for presenting categorical data or showing the relative magnitudes of different items.
 
@@ -2225,7 +2225,7 @@ logBarChart(productPopularity, 'product', 'views', {
 
 > **logDotChart**\<`T`, `X`\>(`data`, `x`, `y`, `options?`): `void`
 
-Defined in: [journalism-dataviz/src/dataviz/logDotChart.ts:72](https://github.com/nshiab/journalism-dataviz/blob/v1.0.32/src/dataviz/logDotChart.ts#L72)
+Defined in: [journalism-dataviz/src/dataviz/logDotChart.ts:72](https://github.com/nshiab/journalism-dataviz/blob/v1.0.33/src/dataviz/logDotChart.ts#L72)
 
 Generates and logs a text-based dot chart to the console. This function is ideal for visualizing the relationship between two numerical variables. It provides a quick, terminal-friendly way to inspect data trends and distributions.
 
@@ -2369,7 +2369,7 @@ logDotChart(multiCategoryData, "date", "value", {
 
 > **logLineChart**\<`T`, `X`\>(`data`, `x`, `y`, `options?`): `void`
 
-Defined in: [journalism-dataviz/src/dataviz/logLineChart.ts:71](https://github.com/nshiab/journalism-dataviz/blob/v1.0.32/src/dataviz/logLineChart.ts#L71)
+Defined in: [journalism-dataviz/src/dataviz/logLineChart.ts:71](https://github.com/nshiab/journalism-dataviz/blob/v1.0.33/src/dataviz/logLineChart.ts#L71)
 
 Generates and logs a text-based line chart to the console. This function is particularly useful for visualizing trends over time providing a quick and accessible way to understand data progression directly within a terminal or log output.
 
@@ -2512,7 +2512,7 @@ logLineChart(multiCategoryData, "date", "value", {
 
 > **publishChartDW**(`chartId`, `options?`): `Promise`\<`void` \| `Response`\>
 
-Defined in: [journalism-dataviz/src/dataviz/publishChartDW.ts:35](https://github.com/nshiab/journalism-dataviz/blob/v1.0.32/src/dataviz/publishChartDW.ts#L35)
+Defined in: [journalism-dataviz/src/dataviz/publishChartDW.ts:35](https://github.com/nshiab/journalism-dataviz/blob/v1.0.33/src/dataviz/publishChartDW.ts#L35)
 
 Publishes a specified Datawrapper chart, table, or map. This function streamlines the process of making your Datawrapper visualizations live, allowing for automated deployment and updates. It handles authentication using an API key, which can be provided via environment variables or directly through options.
 
@@ -2575,7 +2575,7 @@ console.log(`Response status for ${chartIDForResponse}: ${response?.status}`);
 
 > **rewind**\<`T`\>(`object`): `T`
 
-Defined in: [journalism-dataviz/src/dataviz/rewind.ts:105](https://github.com/nshiab/journalism-dataviz/blob/v1.0.32/src/dataviz/rewind.ts#L105)
+Defined in: [journalism-dataviz/src/dataviz/rewind.ts:105](https://github.com/nshiab/journalism-dataviz/blob/v1.0.33/src/dataviz/rewind.ts#L105)
 
 Rewinds the winding order of the specified GeoJSON object to be clockwise. It is based on the D3-geo library's winding order conventions.
 
@@ -2639,9 +2639,10 @@ console.log(rewoundFeature);
 
 > **saveChart**\<`T`\>(`data`, `chart`, `path`, `options?`): `Promise`\<`void`\>
 
-Defined in: [journalism-dataviz/src/dataviz/saveChart.ts:53](https://github.com/nshiab/journalism-dataviz/blob/v1.0.32/src/dataviz/saveChart.ts#L53)
+Defined in: [journalism-dataviz/src/dataviz/saveChart.ts:51](https://github.com/nshiab/journalism-dataviz/blob/v1.0.33/src/dataviz/saveChart.ts#L51)
 
 Saves an [Observable Plot](https://github.com/observablehq/plot) chart or map as a PNG or SVG file.
+Install Observable Plot separately with `npm install @observablehq/plot` to run the examples.
 The chart function can return an SVG or HTML element directly or through a promise.
 The rendering environment remains available until the chart function finishes.
 Concurrent saves are processed one at a time to protect that environment.
@@ -2730,7 +2731,7 @@ await saveChart(
 
 > **updateAnnotationsDW**(`chartId`, `annotations`, `options?`): `Promise`\<`void` \| `Response`\>
 
-Defined in: [journalism-dataviz/src/dataviz/updateAnnotationsDW.ts:84](https://github.com/nshiab/journalism-dataviz/blob/v1.0.32/src/dataviz/updateAnnotationsDW.ts#L84)
+Defined in: [journalism-dataviz/src/dataviz/updateAnnotationsDW.ts:84](https://github.com/nshiab/journalism-dataviz/blob/v1.0.33/src/dataviz/updateAnnotationsDW.ts#L84)
 
 Updates annotations on a Datawrapper chart. This function allows you to programmatically add, modify, or remove text and line annotations on your Datawrapper visualizations, providing precise control over highlighting specific data points or trends.
 
@@ -2846,7 +2847,7 @@ console.log(`Annotations updated for chart ${customApiKeyChartID} using custom A
 
 > **updateDataDW**(`chartId`, `data`, `options?`): `Promise`\<`void` \| `Response`\>
 
-Defined in: [journalism-dataviz/src/dataviz/updateDataDW.ts:126](https://github.com/nshiab/journalism-dataviz/blob/v1.0.32/src/dataviz/updateDataDW.ts#L126)
+Defined in: [journalism-dataviz/src/dataviz/updateDataDW.ts:126](https://github.com/nshiab/journalism-dataviz/blob/v1.0.33/src/dataviz/updateDataDW.ts#L126)
 
 Updates the data of a specified Datawrapper chart, table, or map. This function is essential for keeping your Datawrapper visualizations dynamic and up-to-date with the latest information. It supports both CSV data for standard charts and tables, and JSON data for more complex visualizations like locator maps.
 
@@ -3005,7 +3006,7 @@ If the API key is not found, if the Datawrapper API returns an error status (e.g
 
 > **updateInfoDW**(`chartId`, `metadata`, `options?`): `Promise`\<`void` \| `Response`\>
 
-Defined in: [journalism-dataviz/src/dataviz/updateInfoDW.ts:47](https://github.com/nshiab/journalism-dataviz/blob/v1.0.32/src/dataviz/updateInfoDW.ts#L47)
+Defined in: [journalism-dataviz/src/dataviz/updateInfoDW.ts:47](https://github.com/nshiab/journalism-dataviz/blob/v1.0.33/src/dataviz/updateInfoDW.ts#L47)
 
 Updates the title, description, and notes of a Datawrapper chart, table, or map in one API request.
 
@@ -3096,7 +3097,7 @@ console.log(response?.status);
 
 > **updateNotesDW**(`chartId`, `note`, `options?`): `Promise`\<`void` \| `Response`\>
 
-Defined in: [journalism-dataviz/src/dataviz/updateNotesDW.ts:30](https://github.com/nshiab/journalism-dataviz/blob/v1.0.32/src/dataviz/updateNotesDW.ts#L30)
+Defined in: [journalism-dataviz/src/dataviz/updateNotesDW.ts:30](https://github.com/nshiab/journalism-dataviz/blob/v1.0.33/src/dataviz/updateNotesDW.ts#L30)
 
 Updates the notes field of a Datawrapper chart, table, or map.
 
@@ -5074,7 +5075,7 @@ try {
 
 ### simulateRentVsBuy()
 
-> **simulateRentVsBuy**(`parameters`, `options?`): (`object` & \{ `effectiveInterestRate?`: `number`; `fixedRateAdjustment?`: `number`; `group`: `"monthlyExpenses"` \| `"cumulativeExpenses"`; `postedInterestRate?`: `number`; `variable`: `"rent"` \| `"maintenance"` \| `"propertyTax"` \| `"insurance"` \| `"securityDeposit"` \| `"mortgageCapital"` \| `"mortgageInterests"` \| `"condoFees"` \| `"downPayment"` \| `"purchaseFixedFees"` \| `"landTransferTax"` \| `"insurancePremiumTax"` \| `"tfsaFees"` \| `"stocksFees"`; `variableRateAdjustment?`: `number`; \} \| \{ `group`: `"monthlyGains"` \| `"cumulativeGains"`; `homeValue?`: `number`; `variable`: `"tfsaGains"` \| `"tfsaContribution"` \| `"stocksGains"` \| `"newStocks"` \| `"homeEquityGains"`; \} \| \{ `group`: `"assets"`; `variable`: `"securityDeposit"` \| `"tfsa"` \| `"stocks"` \| `"homeEquity"`; \} \| \{ `group`: `"summary"`; `variable`: `"balance"`; \} \| \{ `group`: `"summaryCumulative"`; `variable`: `"balance"` \| `"balanceAfterSelling"`; \} \| \{ `employmentIncome?`: `number`; `group`: `"saleCosts"`; `variable`: `"stockTaxes"` \| `"homeSellingCommission"` \| `"homeSellingFixedFees"` \| `"mortgagePenalty"` \| `"mortgageBalance"`; \} \| \{ `group`: `"saleNetGains"`; `variable`: `"securityDeposit"` \| `"stockSellingGains"` \| `"tfsaSellingGains"` \| `"homeSellingGains"`; \} \| \{ `group`: `"monthlyRecurringExpenses"`; `variable`: `"rent"` \| `"maintenance"` \| `"propertyTax"` \| `"insurance"` \| `"mortgageCapital"` \| `"mortgageInterests"` \| `"condoFees"` \| `"tfsaFees"` \| `"stocksFees"`; \} \| \{ `group`: `"monthlyNonRecurringExpenses"`; `variable`: `"securityDeposit"` \| `"downPayment"` \| `"purchaseFixedFees"` \| `"landTransferTax"` \| `"insurancePremiumTax"`; \} \| \{ `group`: `"totals"`; `variable`: `"assets"` \| `"monthlyExpenses"` \| `"cumulativeExpenses"` \| `"monthlyGains"` \| `"cumulativeGains"` \| `"saleCosts"` \| `"saleNetGains"` \| `"monthlyRecurringExpenses"` \| `"monthlyNonRecurringExpenses"`; \})[]
+> **simulateRentVsBuy**(`parameters`, `options?`): (`object` & (\{ `effectiveInterestRate?`: `number`; `fixedRateAdjustment?`: `number`; `group`: `"monthlyExpenses"` \| `"cumulativeExpenses"`; `postedInterestRate?`: `number`; `variable`: `"rent"` \| `"maintenance"` \| `"propertyTax"` \| `"insurance"` \| `"securityDeposit"` \| `"mortgageCapital"` \| `"mortgageInterests"` \| `"condoFees"` \| `"downPayment"` \| `"purchaseFixedFees"` \| `"landTransferTax"` \| `"insurancePremiumTax"` \| `"tfsaFees"` \| `"stocksFees"`; `variableRateAdjustment?`: `number`; \} \| \{ `group`: `"monthlyGains"` \| `"cumulativeGains"`; `homeValue?`: `number`; `variable`: `"tfsaGains"` \| `"tfsaContribution"` \| `"stocksGains"` \| `"newStocks"` \| `"homeEquityGains"`; \} \| \{ `group`: `"assets"`; `variable`: `"securityDeposit"` \| `"tfsa"` \| `"stocks"` \| `"homeEquity"`; \} \| \{ `group`: `"summary"`; `variable`: `"balance"`; \} \| \{ `group`: `"summaryCumulative"`; `variable`: `"balance"` \| `"balanceAfterSelling"`; \} \| \{ `employmentIncome?`: `number`; `group`: `"saleCosts"`; `variable`: `"stockTaxes"` \| `"homeSellingCommission"` \| `"homeSellingFixedFees"` \| `"mortgagePenalty"` \| `"mortgageBalance"`; \} \| \{ `group`: `"saleNetGains"`; `variable`: `"securityDeposit"` \| `"stockSellingGains"` \| `"tfsaSellingGains"` \| `"homeSellingGains"`; \} \| \{ `group`: `"monthlyRecurringExpenses"`; `variable`: `"rent"` \| `"maintenance"` \| `"propertyTax"` \| `"insurance"` \| `"mortgageCapital"` \| `"mortgageInterests"` \| `"condoFees"` \| `"tfsaFees"` \| `"stocksFees"`; \} \| \{ `group`: `"monthlyNonRecurringExpenses"`; `variable`: `"securityDeposit"` \| `"downPayment"` \| `"purchaseFixedFees"` \| `"landTransferTax"` \| `"insurancePremiumTax"`; \} \| \{ `group`: `"totals"`; `variable`: `"assets"` \| `"monthlyExpenses"` \| `"cumulativeExpenses"` \| `"monthlyGains"` \| `"cumulativeGains"` \| `"saleCosts"` \| `"saleNetGains"` \| `"monthlyRecurringExpenses"` \| `"monthlyNonRecurringExpenses"`; \}))[]
 
 Defined in: [journalism-finance/src/finance/simulateRentVsBuy.ts:177](https://github.com/nshiab/journalism-finance/blob/v2.0.8/src/finance/simulateRentVsBuy.ts#L177)
 
@@ -5406,7 +5407,7 @@ If `true`, the returned results will only include the final `winVariable` record
 
 #### Returns
 
-(`object` & \{ `effectiveInterestRate?`: `number`; `fixedRateAdjustment?`: `number`; `group`: `"monthlyExpenses"` \| `"cumulativeExpenses"`; `postedInterestRate?`: `number`; `variable`: `"rent"` \| `"maintenance"` \| `"propertyTax"` \| `"insurance"` \| `"securityDeposit"` \| `"mortgageCapital"` \| `"mortgageInterests"` \| `"condoFees"` \| `"downPayment"` \| `"purchaseFixedFees"` \| `"landTransferTax"` \| `"insurancePremiumTax"` \| `"tfsaFees"` \| `"stocksFees"`; `variableRateAdjustment?`: `number`; \} \| \{ `group`: `"monthlyGains"` \| `"cumulativeGains"`; `homeValue?`: `number`; `variable`: `"tfsaGains"` \| `"tfsaContribution"` \| `"stocksGains"` \| `"newStocks"` \| `"homeEquityGains"`; \} \| \{ `group`: `"assets"`; `variable`: `"securityDeposit"` \| `"tfsa"` \| `"stocks"` \| `"homeEquity"`; \} \| \{ `group`: `"summary"`; `variable`: `"balance"`; \} \| \{ `group`: `"summaryCumulative"`; `variable`: `"balance"` \| `"balanceAfterSelling"`; \} \| \{ `employmentIncome?`: `number`; `group`: `"saleCosts"`; `variable`: `"stockTaxes"` \| `"homeSellingCommission"` \| `"homeSellingFixedFees"` \| `"mortgagePenalty"` \| `"mortgageBalance"`; \} \| \{ `group`: `"saleNetGains"`; `variable`: `"securityDeposit"` \| `"stockSellingGains"` \| `"tfsaSellingGains"` \| `"homeSellingGains"`; \} \| \{ `group`: `"monthlyRecurringExpenses"`; `variable`: `"rent"` \| `"maintenance"` \| `"propertyTax"` \| `"insurance"` \| `"mortgageCapital"` \| `"mortgageInterests"` \| `"condoFees"` \| `"tfsaFees"` \| `"stocksFees"`; \} \| \{ `group`: `"monthlyNonRecurringExpenses"`; `variable`: `"securityDeposit"` \| `"downPayment"` \| `"purchaseFixedFees"` \| `"landTransferTax"` \| `"insurancePremiumTax"`; \} \| \{ `group`: `"totals"`; `variable`: `"assets"` \| `"monthlyExpenses"` \| `"cumulativeExpenses"` \| `"monthlyGains"` \| `"cumulativeGains"` \| `"saleCosts"` \| `"saleNetGains"` \| `"monthlyRecurringExpenses"` \| `"monthlyNonRecurringExpenses"`; \})[]
+(`object` & (\{ `effectiveInterestRate?`: `number`; `fixedRateAdjustment?`: `number`; `group`: `"monthlyExpenses"` \| `"cumulativeExpenses"`; `postedInterestRate?`: `number`; `variable`: `"rent"` \| `"maintenance"` \| `"propertyTax"` \| `"insurance"` \| `"securityDeposit"` \| `"mortgageCapital"` \| `"mortgageInterests"` \| `"condoFees"` \| `"downPayment"` \| `"purchaseFixedFees"` \| `"landTransferTax"` \| `"insurancePremiumTax"` \| `"tfsaFees"` \| `"stocksFees"`; `variableRateAdjustment?`: `number`; \} \| \{ `group`: `"monthlyGains"` \| `"cumulativeGains"`; `homeValue?`: `number`; `variable`: `"tfsaGains"` \| `"tfsaContribution"` \| `"stocksGains"` \| `"newStocks"` \| `"homeEquityGains"`; \} \| \{ `group`: `"assets"`; `variable`: `"securityDeposit"` \| `"tfsa"` \| `"stocks"` \| `"homeEquity"`; \} \| \{ `group`: `"summary"`; `variable`: `"balance"`; \} \| \{ `group`: `"summaryCumulative"`; `variable`: `"balance"` \| `"balanceAfterSelling"`; \} \| \{ `employmentIncome?`: `number`; `group`: `"saleCosts"`; `variable`: `"stockTaxes"` \| `"homeSellingCommission"` \| `"homeSellingFixedFees"` \| `"mortgagePenalty"` \| `"mortgageBalance"`; \} \| \{ `group`: `"saleNetGains"`; `variable`: `"securityDeposit"` \| `"stockSellingGains"` \| `"tfsaSellingGains"` \| `"homeSellingGains"`; \} \| \{ `group`: `"monthlyRecurringExpenses"`; `variable`: `"rent"` \| `"maintenance"` \| `"propertyTax"` \| `"insurance"` \| `"mortgageCapital"` \| `"mortgageInterests"` \| `"condoFees"` \| `"tfsaFees"` \| `"stocksFees"`; \} \| \{ `group`: `"monthlyNonRecurringExpenses"`; `variable`: `"securityDeposit"` \| `"downPayment"` \| `"purchaseFixedFees"` \| `"landTransferTax"` \| `"insurancePremiumTax"`; \} \| \{ `group`: `"totals"`; `variable`: `"assets"` \| `"monthlyExpenses"` \| `"cumulativeExpenses"` \| `"monthlyGains"` \| `"cumulativeGains"` \| `"saleCosts"` \| `"saleNetGains"` \| `"monthlyRecurringExpenses"` \| `"monthlyNonRecurringExpenses"`; \}))[]
 
 A detailed array of monthly results for each scenario (renter, buyerFixed, buyerVariable).
 
@@ -6077,7 +6078,7 @@ Per-iteration and per-quantile monthly data, populated when `options.details` is
 
 ###### details.firstMonth?
 
-> `optional` **firstMonth?**: (`object` & \{ `effectiveInterestRate?`: `number`; `fixedRateAdjustment?`: `number`; `group`: `"monthlyExpenses"` \| `"cumulativeExpenses"`; `postedInterestRate?`: `number`; `variable`: `"rent"` \| `"maintenance"` \| `"propertyTax"` \| `"insurance"` \| `"securityDeposit"` \| `"mortgageCapital"` \| `"mortgageInterests"` \| `"condoFees"` \| `"downPayment"` \| `"purchaseFixedFees"` \| `"landTransferTax"` \| `"insurancePremiumTax"` \| `"tfsaFees"` \| `"stocksFees"`; `variableRateAdjustment?`: `number`; \} \| \{ `group`: `"monthlyGains"` \| `"cumulativeGains"`; `homeValue?`: `number`; `variable`: `"tfsaGains"` \| `"tfsaContribution"` \| `"stocksGains"` \| `"newStocks"` \| `"homeEquityGains"`; \} \| \{ `group`: `"assets"`; `variable`: `"securityDeposit"` \| `"tfsa"` \| `"stocks"` \| `"homeEquity"`; \} \| \{ `group`: `"summary"`; `variable`: `"balance"`; \} \| \{ `group`: `"summaryCumulative"`; `variable`: `"balance"` \| `"balanceAfterSelling"`; \} \| \{ `employmentIncome?`: `number`; `group`: `"saleCosts"`; `variable`: `"stockTaxes"` \| `"homeSellingCommission"` \| `"homeSellingFixedFees"` \| `"mortgagePenalty"` \| `"mortgageBalance"`; \} \| \{ `group`: `"saleNetGains"`; `variable`: `"securityDeposit"` \| `"stockSellingGains"` \| `"tfsaSellingGains"` \| `"homeSellingGains"`; \} \| \{ `group`: `"monthlyRecurringExpenses"`; `variable`: `"rent"` \| `"maintenance"` \| `"propertyTax"` \| `"insurance"` \| `"mortgageCapital"` \| `"mortgageInterests"` \| `"condoFees"` \| `"tfsaFees"` \| `"stocksFees"`; \} \| \{ `group`: `"monthlyNonRecurringExpenses"`; `variable`: `"securityDeposit"` \| `"downPayment"` \| `"purchaseFixedFees"` \| `"landTransferTax"` \| `"insurancePremiumTax"`; \} \| \{ `group`: `"totals"`; `variable`: `"assets"` \| `"monthlyExpenses"` \| `"cumulativeExpenses"` \| `"monthlyGains"` \| `"cumulativeGains"` \| `"saleCosts"` \| `"saleNetGains"` \| `"monthlyRecurringExpenses"` \| `"monthlyNonRecurringExpenses"`; \})[]
+> `optional` **firstMonth?**: (`object` & (\{ `effectiveInterestRate?`: `number`; `fixedRateAdjustment?`: `number`; `group`: `"monthlyExpenses"` \| `"cumulativeExpenses"`; `postedInterestRate?`: `number`; `variable`: `"rent"` \| `"maintenance"` \| `"propertyTax"` \| `"insurance"` \| `"securityDeposit"` \| `"mortgageCapital"` \| `"mortgageInterests"` \| `"condoFees"` \| `"downPayment"` \| `"purchaseFixedFees"` \| `"landTransferTax"` \| `"insurancePremiumTax"` \| `"tfsaFees"` \| `"stocksFees"`; `variableRateAdjustment?`: `number`; \} \| \{ `group`: `"monthlyGains"` \| `"cumulativeGains"`; `homeValue?`: `number`; `variable`: `"tfsaGains"` \| `"tfsaContribution"` \| `"stocksGains"` \| `"newStocks"` \| `"homeEquityGains"`; \} \| \{ `group`: `"assets"`; `variable`: `"securityDeposit"` \| `"tfsa"` \| `"stocks"` \| `"homeEquity"`; \} \| \{ `group`: `"summary"`; `variable`: `"balance"`; \} \| \{ `group`: `"summaryCumulative"`; `variable`: `"balance"` \| `"balanceAfterSelling"`; \} \| \{ `employmentIncome?`: `number`; `group`: `"saleCosts"`; `variable`: `"stockTaxes"` \| `"homeSellingCommission"` \| `"homeSellingFixedFees"` \| `"mortgagePenalty"` \| `"mortgageBalance"`; \} \| \{ `group`: `"saleNetGains"`; `variable`: `"securityDeposit"` \| `"stockSellingGains"` \| `"tfsaSellingGains"` \| `"homeSellingGains"`; \} \| \{ `group`: `"monthlyRecurringExpenses"`; `variable`: `"rent"` \| `"maintenance"` \| `"propertyTax"` \| `"insurance"` \| `"mortgageCapital"` \| `"mortgageInterests"` \| `"condoFees"` \| `"tfsaFees"` \| `"stocksFees"`; \} \| \{ `group`: `"monthlyNonRecurringExpenses"`; `variable`: `"securityDeposit"` \| `"downPayment"` \| `"purchaseFixedFees"` \| `"landTransferTax"` \| `"insurancePremiumTax"`; \} \| \{ `group`: `"totals"`; `variable`: `"assets"` \| `"monthlyExpenses"` \| `"cumulativeExpenses"` \| `"monthlyGains"` \| `"cumulativeGains"` \| `"saleCosts"` \| `"saleNetGains"` \| `"monthlyRecurringExpenses"` \| `"monthlyNonRecurringExpenses"`; \}))[]
 
 ###### details.monthlyIterations
 
@@ -6377,7 +6378,7 @@ console.log(payments[24]); // Same payment, but more interest (rate increased)
 
 > **arraysToData**\<`T`\>(`data`): \{ \[K in string \| number \| symbol\]: T\[K\]\[number\] \}[]
 
-Defined in: [journalism-format/src/format/arraysToData.ts:52](https://github.com/nshiab/journalism-format/blob/v1.1.16/src/format/arraysToData.ts#L52)
+Defined in: [journalism-format/src/format/arraysToData.ts:52](https://github.com/nshiab/journalism-format/blob/v1.1.17/src/format/arraysToData.ts#L52)
 
 Transforms an object of arrays into an array of objects. This function is useful for converting data from a columnar format to a row-based format, which is common in data processing and visualization.
 
@@ -6450,7 +6451,7 @@ console.log(plotPoints);
 
 > **camelCase**(`input`): `string`
 
-Defined in: [journalism-format/src/format/camelCase.ts:30](https://github.com/nshiab/journalism-format/blob/v1.1.16/src/format/camelCase.ts#L30)
+Defined in: [journalism-format/src/format/camelCase.ts:30](https://github.com/nshiab/journalism-format/blob/v1.1.17/src/format/camelCase.ts#L30)
 
 Converts a string into camelCase. This is useful for creating variable names or object keys from human-readable text.
 
@@ -6494,7 +6495,7 @@ console.log(result3); // "journalism"
 
 > **capitalize**(`string`): `string`
 
-Defined in: [journalism-format/src/format/capitalize.ts:28](https://github.com/nshiab/journalism-format/blob/v1.1.16/src/format/capitalize.ts#L28)
+Defined in: [journalism-format/src/format/capitalize.ts:28](https://github.com/nshiab/journalism-format/blob/v1.1.17/src/format/capitalize.ts#L28)
 
 Capitalizes the first letter of a given string.
 
@@ -6538,7 +6539,7 @@ console.log(singleChar); // "A"
 
 > **dataAsCsv**(`arrayOfObjects`): `string`
 
-Defined in: [journalism-format/src/format/dataAsCsv.ts:94](https://github.com/nshiab/journalism-format/blob/v1.1.16/src/format/dataAsCsv.ts#L94)
+Defined in: [journalism-format/src/format/dataAsCsv.ts:94](https://github.com/nshiab/journalism-format/blob/v1.1.17/src/format/dataAsCsv.ts#L94)
 
 Converts an array of objects into a CSV (Comma-Separated Values) string.
 
@@ -6585,7 +6586,7 @@ console.log(csvString);
 
 > **dataToArrays**\<`T`\>(`data`): \{ \[K in string \| number \| symbol\]: T\[K\]\[\] \}
 
-Defined in: [journalism-format/src/format/dataToArrays.ts:49](https://github.com/nshiab/journalism-format/blob/v1.1.16/src/format/dataToArrays.ts#L49)
+Defined in: [journalism-format/src/format/dataToArrays.ts:49](https://github.com/nshiab/journalism-format/blob/v1.1.17/src/format/dataToArrays.ts#L49)
 
 Transforms an array of objects into an object of arrays. This function is the inverse of `arraysToData` and is useful for converting data from a row-based format to a columnar format.
 
@@ -6655,7 +6656,7 @@ console.log(separatedVariables);
 
 > **formatDate**(`date`, `format`, `options?`): `string`
 
-Defined in: [journalism-format/src/format/formatDate.ts:55](https://github.com/nshiab/journalism-format/blob/v1.1.16/src/format/formatDate.ts#L55)
+Defined in: [journalism-format/src/format/formatDate.ts:55](https://github.com/nshiab/journalism-format/blob/v1.1.17/src/format/formatDate.ts#L55)
 
 Formats a `Date` object into a human-readable string based on a specified format, style, and time zone. This function provides flexible date and time formatting options, including support for UTC, different linguistic styles (English/French), and various display preferences like abbreviations and zero-padding.
 
@@ -6758,7 +6759,7 @@ console.log(isoFormatted); // "2024-03-15"
 
 > **formatNumber**(`number`, `options?`): `string`
 
-Defined in: [journalism-format/src/format/formatNumber.ts:80](https://github.com/nshiab/journalism-format/blob/v1.1.16/src/format/formatNumber.ts#L80)
+Defined in: [journalism-format/src/format/formatNumber.ts:80](https://github.com/nshiab/journalism-format/blob/v1.1.17/src/format/formatNumber.ts#L80)
 
 Formats a number according to specified style, rounding, and display options. This versatile function can handle various numerical formatting needs.
 
@@ -6894,7 +6895,7 @@ console.log(abbreviated); // "1M"
 
 > **normalizeString**(`string`, `options?`): `string`
 
-Defined in: [journalism-format/src/format/normalizeString.ts:48](https://github.com/nshiab/journalism-format/blob/v1.1.16/src/format/normalizeString.ts#L48)
+Defined in: [journalism-format/src/format/normalizeString.ts:48](https://github.com/nshiab/journalism-format/blob/v1.1.17/src/format/normalizeString.ts#L48)
 
 Normalizes a string by converting it to lowercase, stripping accents, punctuation (optional), and trimming whitespace.
 
@@ -6966,7 +6967,7 @@ console.log(normalized); // "emailexamplecom"
 
 > **prettyDuration**(`start`, `options?`): `string`
 
-Defined in: [journalism-format/src/format/prettyDuration.ts:49](https://github.com/nshiab/journalism-format/blob/v1.1.16/src/format/prettyDuration.ts#L49)
+Defined in: [journalism-format/src/format/prettyDuration.ts:49](https://github.com/nshiab/journalism-format/blob/v1.1.17/src/format/prettyDuration.ts#L49)
 
 Formats a duration into a human-readable string, breaking it down into years, months, days, hours, minutes, seconds, and milliseconds. This function is useful for displaying elapsed time in a user-friendly format, such as for performance logging, task completion times, or general time tracking.
 
@@ -7055,7 +7056,7 @@ console.log(specificDuration); // Returns "22 days, 6 h, 3 min, 15 sec, 0 ms"
 
 > **printTable**(`data`, `options?`): `void`
 
-Defined in: [journalism-format/src/format/printTable.ts:39](https://github.com/nshiab/journalism-format/blob/v1.1.16/src/format/printTable.ts#L39)
+Defined in: [journalism-format/src/format/printTable.ts:39](https://github.com/nshiab/journalism-format/blob/v1.1.17/src/format/printTable.ts#L39)
 
 Prints a formatted table to the console with support for word wrapping within cells.
 Unlike console.table(), this function properly handles multi-line content within cells,
@@ -7126,7 +7127,7 @@ printTable([types, ...data], { typesRowIndex: 0 });
 
 > **round**(`number`, `options?`): `number`
 
-Defined in: [journalism-format/src/format/round.ts:72](https://github.com/nshiab/journalism-format/blob/v1.1.16/src/format/round.ts#L72)
+Defined in: [journalism-format/src/format/round.ts:72](https://github.com/nshiab/journalism-format/blob/v1.1.17/src/format/round.ts#L72)
 
 Rounds a number based on specified criteria: a fixed number of decimal places, to the nearest integer multiple, or to a specific number of significant digits. This function provides flexible rounding capabilities essential for data presentation and numerical accuracy.
 
@@ -7240,7 +7241,7 @@ try {
 
 > **distance**(`lon1`, `lat1`, `lon2`, `lat2`, `options?`): `number`
 
-Defined in: [journalism-geo/src/geo/distance.ts:33](https://github.com/nshiab/journalism-geo/blob/v1.0.30/src/geo/distance.ts#L33)
+Defined in: [journalism-geo/src/geo/distance.ts:33](https://github.com/nshiab/journalism-geo/blob/v1.0.31/src/geo/distance.ts#L33)
 
 Calculates the Haversine distance between two geographical points (longitude and latitude) in kilometers. The Haversine formula is used to determine the great-circle distance between two points on a sphere given their longitudes and latitudes.
 
@@ -7311,7 +7312,7 @@ console.log(roundedDist); // 504 km
 
 > **geoTo3D**(`lon`, `lat`, `radius`, `options`): \[`number`, `number`, `number`\]
 
-Defined in: [journalism-geo/src/geo/geoTo3D.ts:36](https://github.com/nshiab/journalism-geo/blob/v1.0.30/src/geo/geoTo3D.ts#L36)
+Defined in: [journalism-geo/src/geo/geoTo3D.ts:36](https://github.com/nshiab/journalism-geo/blob/v1.0.31/src/geo/geoTo3D.ts#L36)
 
 Converts geographical coordinates (longitude and latitude) into 3D Cartesian (x, y, z) coordinates based on a specified radius.
 
@@ -7384,7 +7385,7 @@ console.log(earthCoords); // Expected output: { x: 0, y: 6371, z: 0 } (for 0,0 l
 
 > **geoTo3D**(`lon`, `lat`, `radius`, `options?`): `object`
 
-Defined in: [journalism-geo/src/geo/geoTo3D.ts:36](https://github.com/nshiab/journalism-geo/blob/v1.0.30/src/geo/geoTo3D.ts#L36)
+Defined in: [journalism-geo/src/geo/geoTo3D.ts:36](https://github.com/nshiab/journalism-geo/blob/v1.0.31/src/geo/geoTo3D.ts#L36)
 
 Converts geographical coordinates (longitude and latitude) into 3D Cartesian (x, y, z) coordinates based on a specified radius.
 
@@ -7471,7 +7472,7 @@ console.log(earthCoords); // Expected output: { x: 0, y: 6371, z: 0 } (for 0,0 l
 
 > **geoToBlender**(`geojsonPath`, `projection`, `outputPath`, `options?`): `Promise`\<`string`\>
 
-Defined in: [journalism-geo/src/geo/geoToBlender.ts:138](https://github.com/nshiab/journalism-geo/blob/v1.0.30/src/geo/geoToBlender.ts#L138)
+Defined in: [journalism-geo/src/geo/geoToBlender.ts:140](https://github.com/nshiab/journalism-geo/blob/v1.0.31/src/geo/geoToBlender.ts#L140)
 
 Converts GeoJSON borders into an OBJ file that can be imported in Blender.
 
@@ -7480,6 +7481,8 @@ Polygon and MultiPolygon rings are always closed into loops (a closing coordinat
 Flat projection functions are placed on Blender's X/Y plane with Z up and north toward positive Y.
 The `"orthographic"` projection exports borders in 3D on a sphere using `geoTo3D`.
 Set `maxSegmentLength` to add extra vertices along long orthographic segments.
+
+To run the example below, install the projection and winding helpers with `npm install d3-geo @nshiab/journalism-dataviz`.
 
 When fitting a flat projection with `fitExtent`/`fitSize`, run the GeoJSON through `rewind` from `@nshiab/journalism-dataviz` first. Many data sources wind their polygons the wrong way for `d3-geo`, which makes the fit collapse to a near-zero scale and produces an empty-looking OBJ.
 
@@ -7566,12 +7569,14 @@ await geoToBlender(geojsonPath, projection, "./output/canada.obj", {
 
 > **geoToBlenderPoint**(`lon`, `lat`, `projection`, `options?`): `object`
 
-Defined in: [journalism-geo/src/geo/geoToBlenderPoint.ts:37](https://github.com/nshiab/journalism-geo/blob/v1.0.30/src/geo/geoToBlenderPoint.ts#L37)
+Defined in: [journalism-geo/src/geo/geoToBlenderPoint.ts:39](https://github.com/nshiab/journalism-geo/blob/v1.0.31/src/geo/geoToBlenderPoint.ts#L39)
 
 Converts one longitude/latitude coordinate into Blender coordinates.
 
 Flat projection functions are placed on Blender's X/Y plane with Z up and north toward positive Y.
 The `"orthographic"` projection exports the coordinate in 3D on a sphere using `geoTo3D`.
+
+To run the example below, install the projection and winding helpers with `npm install d3-geo @nshiab/journalism-dataviz`.
 
 When fitting a flat projection with `fitExtent`/`fitSize`, run the GeoJSON through `rewind` from `@nshiab/journalism-dataviz` first. Many data sources wind their polygons the wrong way for `d3-geo`, which makes the fit collapse to a near-zero scale and places every point at nearly the same spot. Use the same fitted projection here as the one passed to `geoToBlender` so the point lines up with the borders.
 
@@ -7670,7 +7675,7 @@ const point = geoToBlenderPoint(-73.5674, 45.5019, projection, {
 
 > **geoToBlenderPoint**(`lon`, `lat`, `projection`, `options`): \[`number`, `number`, `number`\]
 
-Defined in: [journalism-geo/src/geo/geoToBlenderPoint.ts:37](https://github.com/nshiab/journalism-geo/blob/v1.0.30/src/geo/geoToBlenderPoint.ts#L37)
+Defined in: [journalism-geo/src/geo/geoToBlenderPoint.ts:39](https://github.com/nshiab/journalism-geo/blob/v1.0.31/src/geo/geoToBlenderPoint.ts#L39)
 
 Converts one longitude/latitude coordinate into Blender coordinates.
 
@@ -7757,7 +7762,7 @@ const point = geoToBlenderPoint(-73.5674, 45.5019, "orthographic", {
 
 > **getClosest**\<`T`\>(`lon`, `lat`, `geoItems`, `getItemLon`, `getItemLat`, `options?`): `T`
 
-Defined in: [journalism-geo/src/geo/getClosest.ts:88](https://github.com/nshiab/journalism-geo/blob/v1.0.30/src/geo/getClosest.ts#L88)
+Defined in: [journalism-geo/src/geo/getClosest.ts:88](https://github.com/nshiab/journalism-geo/blob/v1.0.31/src/geo/getClosest.ts#L88)
 
 Finds the geographical item closest to a given reference point (longitude and latitude) from a list of geographical items.
 
@@ -7877,7 +7882,7 @@ console.log(closestPark);
 
 > **getClosest**\<`T`\>(`lon`, `lat`, `geoItems`, `getItemLon`, `getItemLat`, `options`): `T` & `object`
 
-Defined in: [journalism-geo/src/geo/getClosest.ts:88](https://github.com/nshiab/journalism-geo/blob/v1.0.30/src/geo/getClosest.ts#L88)
+Defined in: [journalism-geo/src/geo/getClosest.ts:88](https://github.com/nshiab/journalism-geo/blob/v1.0.31/src/geo/getClosest.ts#L88)
 
 Finds the geographical item closest to a given reference point and adds distance to the properties object.
 
@@ -7941,7 +7946,7 @@ The closest item with distance added to its properties object.
 
 > **getClosest**\<`T`\>(`lon`, `lat`, `geoItems`, `getItemLon`, `getItemLat`, `options`): `T` & `object`
 
-Defined in: [journalism-geo/src/geo/getClosest.ts:88](https://github.com/nshiab/journalism-geo/blob/v1.0.30/src/geo/getClosest.ts#L88)
+Defined in: [journalism-geo/src/geo/getClosest.ts:88](https://github.com/nshiab/journalism-geo/blob/v1.0.31/src/geo/getClosest.ts#L88)
 
 Finds the geographical item closest to a given reference point and adds distance directly to the item.
 
@@ -8007,7 +8012,7 @@ The closest item with distance added directly to the item.
 
 > **getGeoTiffDetails**(`path`): `Promise`\<\{ `bbox`: `number`[]; `bboxHeight`: `number`; `bboxWidth`: `number`; `image`: `GeoTIFFImage`; `pixelHeight`: `number`; `pixelWidth`: `number`; \}\>
 
-Defined in: [journalism-geo/src/geo/getGeoTiffDetails.ts:29](https://github.com/nshiab/journalism-geo/blob/v1.0.30/src/geo/getGeoTiffDetails.ts#L29)
+Defined in: [journalism-geo/src/geo/getGeoTiffDetails.ts:29](https://github.com/nshiab/journalism-geo/blob/v1.0.31/src/geo/getGeoTiffDetails.ts#L29)
 
 Extracts detailed information from a GeoTIFF file, which can then be used with the `getGeoTiffValues` function.
 The image reads pixels from disk on demand. Keep the source file at its original
@@ -8049,7 +8054,7 @@ console.log(value) // 255
 
 > **getGeoTiffValues**(`lat`, `lon`, `geoTiffDetails`): `Promise`\<`Uint8Array`\<`ArrayBufferLike`\> \| `Uint16Array`\<`ArrayBufferLike`\> \| `Uint32Array`\<`ArrayBufferLike`\> \| `Int8Array`\<`ArrayBufferLike`\> \| `Int16Array`\<`ArrayBufferLike`\> \| `Int32Array`\<`ArrayBufferLike`\> \| `Float32Array`\<`ArrayBufferLike`\> \| `Float64Array`\<`ArrayBufferLike`\>\>
 
-Defined in: [journalism-geo/src/geo/getGeoTiffValues.ts:31](https://github.com/nshiab/journalism-geo/blob/v1.0.30/src/geo/getGeoTiffValues.ts#L31)
+Defined in: [journalism-geo/src/geo/getGeoTiffValues.ts:31](https://github.com/nshiab/journalism-geo/blob/v1.0.31/src/geo/getGeoTiffValues.ts#L31)
 
 Extracts values at specific latitude and longitude coordinates from a GeoTIFF image. This function works in conjunction with the `getGeoTiffDetails` function, using the details returned by it.
 
@@ -8121,7 +8126,7 @@ If the coordinates are outside the GeoTIFF's bounding box or if there's an issue
 
 > **styledLayerDescriptor**(`layer`, `colorScale`): `string`
 
-Defined in: [journalism-geo/src/geo/styledLayerDescriptor.ts:33](https://github.com/nshiab/journalism-geo/blob/v1.0.30/src/geo/styledLayerDescriptor.ts#L33)
+Defined in: [journalism-geo/src/geo/styledLayerDescriptor.ts:33](https://github.com/nshiab/journalism-geo/blob/v1.0.31/src/geo/styledLayerDescriptor.ts#L33)
 
 Generates an OpenGIS Styled Layer Descriptor (SLD) XML string, encoded for use in a URL. This function is particularly useful for dynamically styling Web Map Service (WMS) layers, allowing for custom color scales and visual representations of geospatial data directly through the WMS request.
 
@@ -8174,7 +8179,7 @@ console.log(url);
 
 > **deleteFromBucket**(`destination`, `options?`): `Promise`\<`void`\>
 
-Defined in: [journalism-google/src/google/deleteFromBucket.ts:39](https://github.com/nshiab/journalism-google/blob/v2.0.5/src/google/deleteFromBucket.ts#L39)
+Defined in: [journalism-google/src/google/deleteFromBucket.ts:39](https://github.com/nshiab/journalism-google/blob/v2.0.6/src/google/deleteFromBucket.ts#L39)
 
 Deletes a specified file from a Google Cloud Storage (GCS) bucket.
 
@@ -8250,7 +8255,7 @@ await deleteFromBucket("reports/2023-summary.pdf", {
 
 > **downloadFromBucket**(`source`, `destination`, `options?`): `Promise`\<`void`\>
 
-Defined in: [journalism-google/src/google/downloadFromBucket.ts:50](https://github.com/nshiab/journalism-google/blob/v2.0.5/src/google/downloadFromBucket.ts#L50)
+Defined in: [journalism-google/src/google/downloadFromBucket.ts:50](https://github.com/nshiab/journalism-google/blob/v2.0.6/src/google/downloadFromBucket.ts#L50)
 
 Downloads a file from a Google Cloud Storage (GCS) bucket to a specified local path. This function provides robust handling for existing local files, allowing you to skip downloads or overwrite files as needed.
 
@@ -8346,7 +8351,7 @@ await downloadFromBucket("configs/app-settings.json", "./local-configs/settings.
 
 > **filesInBucket**(`options?`): `Promise`\<`string`[]\>
 
-Defined in: [journalism-google/src/google/filesInBucket.ts:48](https://github.com/nshiab/journalism-google/blob/v2.0.5/src/google/filesInBucket.ts#L48)
+Defined in: [journalism-google/src/google/filesInBucket.ts:48](https://github.com/nshiab/journalism-google/blob/v2.0.6/src/google/filesInBucket.ts#L48)
 
 Lists files within a Google Cloud Storage (GCS) bucket. You can list all files in the bucket or narrow down the results to a specific folder. The function can also return the full Google Storage URIs for each file.
 
@@ -8428,13 +8433,63 @@ console.log("Files from specific bucket:", specificBucketFiles);
 
 ***
 
+### getBucketReadAccessToken()
+
+> **getBucketReadAccessToken**(`options?`): `Promise`\<`string`\>
+
+Defined in: [journalism-google/src/google/getBucketReadAccessToken.ts:30](https://github.com/nshiab/journalism-google/blob/v2.0.6/src/google/getBucketReadAccessToken.ts#L30)
+
+Gets an OAuth bearer token for a client that reads from Google Cloud Storage.
+The helper requests the Cloud Storage read-only scope. Application Default
+Credentials may already have a different scope granted.
+
+#### Parameters
+
+##### options?
+
+Google authentication options.
+
+###### credentials?
+
+`string` \| \{ `email`: `string`; `privateKey`: `string`; \}
+
+A service-account JSON file path or an object with the service account’s `email` and `privateKey`. Defaults to Application Default Credentials.
+
+###### project?
+
+`string`
+
+The Google Cloud project ID. Defaults to `BUCKET_PROJECT` when set.
+
+#### Returns
+
+`Promise`\<`string`\>
+
+The access token. Throws if Google does not return a token.
+
+#### Example
+
+```ts
+import { getBucketReadAccessToken } from "@nshiab/journalism-google";
+
+const token = await getBucketReadAccessToken();
+const response = await fetch("https://storage.googleapis.com/my-bucket/exports/data.parquet", {
+  method: "HEAD",
+  headers: { Authorization: `Bearer ${token}` },
+});
+if (!response.ok) throw new Error(`Cloud Storage request failed (${response.status}).`);
+console.log(response.headers.get("content-length"));
+```
+
+***
+
 ### getSheetData()
 
 #### Call Signature
 
 > **getSheetData**(`sheetUrl`, `options`): `Promise`\<`string`\>
 
-Defined in: [journalism-google/src/google/getSheetData.ts:64](https://github.com/nshiab/journalism-google/blob/v2.0.5/src/google/getSheetData.ts#L64)
+Defined in: [journalism-google/src/google/getSheetData.ts:64](https://github.com/nshiab/journalism-google/blob/v2.0.6/src/google/getSheetData.ts#L64)
 
 Retrieves data from a Google Sheet.
 
@@ -8539,7 +8594,7 @@ console.log(dataWithCustomCredentials);
 
 > **getSheetData**(`sheetUrl`, `options?`): `Promise`\<`Record`\<`string`, `string`\>[]\>
 
-Defined in: [journalism-google/src/google/getSheetData.ts:64](https://github.com/nshiab/journalism-google/blob/v2.0.5/src/google/getSheetData.ts#L64)
+Defined in: [journalism-google/src/google/getSheetData.ts:64](https://github.com/nshiab/journalism-google/blob/v2.0.6/src/google/getSheetData.ts#L64)
 
 Retrieves data from a Google Sheet.
 
@@ -8646,7 +8701,7 @@ console.log(dataWithCustomCredentials);
 
 > **inBucket**(`destination`, `options?`): `Promise`\<`boolean`\>
 
-Defined in: [journalism-google/src/google/inBucket.ts:42](https://github.com/nshiab/journalism-google/blob/v2.0.5/src/google/inBucket.ts#L42)
+Defined in: [journalism-google/src/google/inBucket.ts:42](https://github.com/nshiab/journalism-google/blob/v2.0.6/src/google/inBucket.ts#L42)
 
 Checks if a specified file exists within a Google Cloud Storage (GCS) bucket. This function provides a straightforward way to verify the presence of a file in your GCS infrastructure, which is useful for conditional operations, data validation, or status checks.
 
@@ -8721,7 +8776,7 @@ if (existsInSpecificBucket) {
 
 > **openSpreadsheet**(`spreadsheetUrl`, `options?`): `Promise`\<\{ `sheetId?`: `number`; `spreadsheet`: `GoogleSpreadsheet`; \}\>
 
-Defined in: [journalism-google/src/google/openSpreadsheet.ts:65](https://github.com/nshiab/journalism-google/blob/v2.0.5/src/google/openSpreadsheet.ts#L65)
+Defined in: [journalism-google/src/google/openSpreadsheet.ts:65](https://github.com/nshiab/journalism-google/blob/v2.0.6/src/google/openSpreadsheet.ts#L65)
 
 Opens a Google spreadsheet and returns its loaded representation. When the
 URL identifies a specific tab with a `gid`, that ID is also returned as
@@ -8822,7 +8877,7 @@ const sheet = sheetId === undefined
 
 > **pushToSheet**(`data`, `sheetUrl`, `options?`): `Promise`\<`void`\>
 
-Defined in: [journalism-google/src/google/pushToSheet.ts:69](https://github.com/nshiab/journalism-google/blob/v2.0.5/src/google/pushToSheet.ts#L69)
+Defined in: [journalism-google/src/google/pushToSheet.ts:69](https://github.com/nshiab/journalism-google/blob/v2.0.6/src/google/pushToSheet.ts#L69)
 
 Writes data to a Google Sheets tab, either replacing its contents or
 appending rows. The tab can be selected by the URL's `gid` or by title.
@@ -8952,7 +9007,7 @@ await pushToSheet(data, sheetUrl, {
 
 > **toBucket**(`file`, `destination`, `options?`): `Promise`\<`string`\>
 
-Defined in: [journalism-google/src/google/toBucket.ts:80](https://github.com/nshiab/journalism-google/blob/v2.0.5/src/google/toBucket.ts#L80)
+Defined in: [journalism-google/src/google/toBucket.ts:80](https://github.com/nshiab/journalism-google/blob/v2.0.6/src/google/toBucket.ts#L80)
 
 Uploads a local file to a Google Cloud Storage (GCS) bucket and returns the URI of the uploaded file. This function provides robust control over the upload process, including options for skipping uploads if the file already exists, overwriting existing files, and setting custom metadata.
 
@@ -9075,7 +9130,7 @@ console.log(uriExplicit);
 
 > **addClusters**\<`T`\>(`data`, `minDistance`, `minNeighbours`, `distance`, `options?`): asserts data is (T & \{ clusterId: string \| null; clusterType: "core" \| "border" \| "noise" \})\[\]
 
-Defined in: [journalism-statistics/src/statistics/addClusters.ts:65](https://github.com/nshiab/journalism-statistics/blob/v1.5.13/src/statistics/addClusters.ts#L65)
+Defined in: [journalism-statistics/src/statistics/addClusters.ts:65](https://github.com/nshiab/journalism-statistics/blob/v1.5.14/src/statistics/addClusters.ts#L65)
 
 Groups data points into clusters using the DBSCAN (Density-Based Spatial Clustering of Applications with Noise) algorithm. This method is particularly effective at identifying clusters of arbitrary shapes and handling noise in the data.
 
@@ -9186,7 +9241,7 @@ console.log(data);
 
 > **addMahalanobisDistance**\<`T`\>(`origin`, `data`, `options`): (`T` & `object`)[]
 
-Defined in: [journalism-statistics/src/statistics/addMahalanobisDistance.ts:65](https://github.com/nshiab/journalism-statistics/blob/v1.5.13/src/statistics/addMahalanobisDistance.ts#L65)
+Defined in: [journalism-statistics/src/statistics/addMahalanobisDistance.ts:65](https://github.com/nshiab/journalism-statistics/blob/v1.5.14/src/statistics/addMahalanobisDistance.ts#L65)
 
 Calculates the Mahalanobis distance for each object in an array relative to a specified origin point.
 
@@ -9288,7 +9343,7 @@ console.log(wines);
 
 > **addMahalanobisDistance**\<`T`\>(`origin`, `data`, `options?`): (`T` & `object`)[]
 
-Defined in: [journalism-statistics/src/statistics/addMahalanobisDistance.ts:65](https://github.com/nshiab/journalism-statistics/blob/v1.5.13/src/statistics/addMahalanobisDistance.ts#L65)
+Defined in: [journalism-statistics/src/statistics/addMahalanobisDistance.ts:65](https://github.com/nshiab/journalism-statistics/blob/v1.5.14/src/statistics/addMahalanobisDistance.ts#L65)
 
 Calculates the Mahalanobis distance for each object in an array relative to a specified origin point (without similarity scores).
 
@@ -9338,7 +9393,7 @@ The input data array with mahaDist properties added to each object.
 
 > **addZScore**\<`T`, `K`\>(`data`, `variable`, `options`): (`T` & `{ [P in string]: number }`)[]
 
-Defined in: [journalism-statistics/src/statistics/addZScore.ts:56](https://github.com/nshiab/journalism-statistics/blob/v1.5.13/src/statistics/addZScore.ts#L56)
+Defined in: [journalism-statistics/src/statistics/addZScore.ts:56](https://github.com/nshiab/journalism-statistics/blob/v1.5.14/src/statistics/addZScore.ts#L56)
 
 Calculates the Z-score for a specific numeric variable within an array of objects and adds it as a new property to each object. The Z-score is a statistical measure that indicates how many standard deviations a data point is from the mean of the dataset.
 
@@ -9433,7 +9488,7 @@ console.log(studentData);
 
 > **addZScore**\<`T`\>(`data`, `variable`, `options?`): (`T` & `object`)[]
 
-Defined in: [journalism-statistics/src/statistics/addZScore.ts:56](https://github.com/nshiab/journalism-statistics/blob/v1.5.13/src/statistics/addZScore.ts#L56)
+Defined in: [journalism-statistics/src/statistics/addZScore.ts:56](https://github.com/nshiab/journalism-statistics/blob/v1.5.14/src/statistics/addZScore.ts#L56)
 
 Calculates the Z-score for a specific numeric variable within an array of objects using the default 'zScore' key name.
 
@@ -9477,7 +9532,7 @@ The input data array with zScore properties added to each object.
 
 > **euclidianDistance**(`x1`, `y1`, `x2`, `y2`): `number`
 
-Defined in: [journalism-statistics/src/statistics/euclidianDistance.ts:33](https://github.com/nshiab/journalism-statistics/blob/v1.5.13/src/statistics/euclidianDistance.ts#L33)
+Defined in: [journalism-statistics/src/statistics/euclidianDistance.ts:33](https://github.com/nshiab/journalism-statistics/blob/v1.5.14/src/statistics/euclidianDistance.ts#L33)
 
 Calculates the Euclidean distance between two points in a 2D Cartesian coordinate system. The Euclidean distance is the shortest straight-line distance between two points, often referred to as the "as the crow flies" distance.
 
@@ -9541,7 +9596,7 @@ console.log(dist3); // 0
 
 > **generateCirPath**(`startValue`, `a`, `b`, `sigma`, `years`, `periodsPerYear`): `number`[]
 
-Defined in: [journalism-statistics/src/statistics/generateCirPath.ts:35](https://github.com/nshiab/journalism-statistics/blob/v1.5.13/src/statistics/generateCirPath.ts#L35)
+Defined in: [journalism-statistics/src/statistics/generateCirPath.ts:35](https://github.com/nshiab/journalism-statistics/blob/v1.5.14/src/statistics/generateCirPath.ts#L35)
 
 Generates a path of values following the Cox-Ingersoll-Ross (CIR) model.
 
@@ -9620,7 +9675,7 @@ const path = generateCirPath(initialRate, a, b, sigma, 1, 12);
 
 > **generateGbmPath**(`startValue`, `mu`, `sigma`, `years`, `periodsPerYear`): `number`[]
 
-Defined in: [journalism-statistics/src/statistics/generateGbmPath.ts:38](https://github.com/nshiab/journalism-statistics/blob/v1.5.13/src/statistics/generateGbmPath.ts#L38)
+Defined in: [journalism-statistics/src/statistics/generateGbmPath.ts:38](https://github.com/nshiab/journalism-statistics/blob/v1.5.14/src/statistics/generateGbmPath.ts#L38)
 
 Generates a simulated path for an asset using the Geometric Brownian Motion (GBM) model.
 
@@ -9694,7 +9749,7 @@ console.log(`Simulated path: ${path.map(v => v.toFixed(2)).join(', ')}`);
 
 > **getCholeskyMatrix**(`matrix`, `jitter?`): `number`[][]
 
-Defined in: [journalism-statistics/src/statistics/getCholeskyMatrix.ts:9](https://github.com/nshiab/journalism-statistics/blob/v1.5.13/src/statistics/getCholeskyMatrix.ts#L9)
+Defined in: [journalism-statistics/src/statistics/getCholeskyMatrix.ts:9](https://github.com/nshiab/journalism-statistics/blob/v1.5.14/src/statistics/getCholeskyMatrix.ts#L9)
 
 Performs Cholesky Decomposition on a symmetric, positive-definite covariance matrix.
 
@@ -9724,7 +9779,7 @@ A lower triangular matrix L.
 
 > **getCirParameters**(`values`, `periodsPerYear`): `object`
 
-Defined in: [journalism-statistics/src/statistics/getCirParameters.ts:26](https://github.com/nshiab/journalism-statistics/blob/v1.5.13/src/statistics/getCirParameters.ts#L26)
+Defined in: [journalism-statistics/src/statistics/getCirParameters.ts:26](https://github.com/nshiab/journalism-statistics/blob/v1.5.14/src/statistics/getCirParameters.ts#L26)
 
 Estimates the parameters of the Cox-Ingersoll-Ross (CIR) model based on historical values using ordinary least squares on the discretized process.
 
@@ -9786,7 +9841,7 @@ const { a, b, sigma } = getCirParameters(rates, periodsPerYear);
 
 > **getCorrelatedShocks**(`L`, `Z`): `number`[]
 
-Defined in: [journalism-statistics/src/statistics/getCorrelatedShocks.ts:9](https://github.com/nshiab/journalism-statistics/blob/v1.5.13/src/statistics/getCorrelatedShocks.ts#L9)
+Defined in: [journalism-statistics/src/statistics/getCorrelatedShocks.ts:9](https://github.com/nshiab/journalism-statistics/blob/v1.5.14/src/statistics/getCorrelatedShocks.ts#L9)
 
 Multiplies a lower triangular Cholesky matrix (L) by a vector of independent standard normal random variables (Z).
 
@@ -9816,7 +9871,7 @@ An array of correlated random variables.
 
 > **getCorrelationMatrix**(`data`, `options?`): `number`[][]
 
-Defined in: [journalism-statistics/src/statistics/getCorrelationMatrix.ts:48](https://github.com/nshiab/journalism-statistics/blob/v1.5.13/src/statistics/getCorrelationMatrix.ts#L48)
+Defined in: [journalism-statistics/src/statistics/getCorrelationMatrix.ts:48](https://github.com/nshiab/journalism-statistics/blob/v1.5.14/src/statistics/getCorrelationMatrix.ts#L48)
 
 Computes the correlation matrix for a given dataset. The correlation matrix is a square matrix that describes the correlation between each pair of variables in a dataset.
 
@@ -9887,7 +9942,7 @@ console.log(invertedMatrix2x2);
 
 > **getCovarianceMatrix**(`data`, `options?`): `number`[][]
 
-Defined in: [journalism-statistics/src/statistics/getCovarianceMatrix.ts:103](https://github.com/nshiab/journalism-statistics/blob/v1.5.13/src/statistics/getCovarianceMatrix.ts#L103)
+Defined in: [journalism-statistics/src/statistics/getCovarianceMatrix.ts:103](https://github.com/nshiab/journalism-statistics/blob/v1.5.14/src/statistics/getCovarianceMatrix.ts#L103)
 
 Computes the covariance matrix for a given dataset. The covariance matrix is a square matrix that describes the covariance between each pair of variables in a dataset.
 
@@ -10019,7 +10074,7 @@ console.log(invertedMatrix4x4);
 
 > **getGbmParameters**(`values`, `periodsPerYear`): `object`
 
-Defined in: [journalism-statistics/src/statistics/getGbmParameters.ts:27](https://github.com/nshiab/journalism-statistics/blob/v1.5.13/src/statistics/getGbmParameters.ts#L27)
+Defined in: [journalism-statistics/src/statistics/getGbmParameters.ts:27](https://github.com/nshiab/journalism-statistics/blob/v1.5.14/src/statistics/getGbmParameters.ts#L27)
 
 Calculates the parameters (drift `mu` and volatility `sigma`) for a Geometric Brownian Motion (GBM) model based on historical data.
 
@@ -10075,7 +10130,7 @@ console.log(`Annualized Volatility (sigma): ${sigma.toFixed(4)}`);
 
 > **getMahalanobisDistance**(`x1`, `x2`, `invCovMatrix`): `number`
 
-Defined in: [journalism-statistics/src/statistics/getMahalanobisDistance.ts:59](https://github.com/nshiab/journalism-statistics/blob/v1.5.13/src/statistics/getMahalanobisDistance.ts#L59)
+Defined in: [journalism-statistics/src/statistics/getMahalanobisDistance.ts:59](https://github.com/nshiab/journalism-statistics/blob/v1.5.14/src/statistics/getMahalanobisDistance.ts#L59)
 
 Computes the Mahalanobis distance between two data points (`x1` and `x2`) given the inverted covariance matrix of the dataset. The Mahalanobis distance is a measure of the distance between a point and a distribution. It is a unitless measure. This function can handle data points of any dimension (i.e., with more than 2 coordinates).
 
@@ -10160,7 +10215,7 @@ console.log(`Mahalanobis Distance between point1 and point2: ${mahalanobisDist}`
 
 > **getSampleSizeMean**\<`T`\>(`data`, `key`, `confidenceLevel`, `marginOfError`, `options?`): `number`
 
-Defined in: [journalism-statistics/src/statistics/getSampleSizeMean.ts:74](https://github.com/nshiab/journalism-statistics/blob/v1.5.13/src/statistics/getSampleSizeMean.ts#L74)
+Defined in: [journalism-statistics/src/statistics/getSampleSizeMean.ts:74](https://github.com/nshiab/journalism-statistics/blob/v1.5.14/src/statistics/getSampleSizeMean.ts#L74)
 
 Calculates the required sample size for estimating a population mean with a specified confidence level and margin of error.
 
@@ -10277,7 +10332,7 @@ console.log(`For 99% confidence with a 5-point margin of error, sample ${require
 
 > **getSampleSizeProportion**(`populationSize`, `confidenceLevel`, `marginOfError`): `number`
 
-Defined in: [journalism-statistics/src/statistics/getSampleSizeProportion.ts:39](https://github.com/nshiab/journalism-statistics/blob/v1.5.13/src/statistics/getSampleSizeProportion.ts#L39)
+Defined in: [journalism-statistics/src/statistics/getSampleSizeProportion.ts:39](https://github.com/nshiab/journalism-statistics/blob/v1.5.14/src/statistics/getSampleSizeProportion.ts#L39)
 
 Calculates the required sample size for estimating a population proportion with a specified confidence level and margin of error.
 
@@ -10341,7 +10396,7 @@ console.log(`For a city survey with 95% confidence and 4% margin of error, you n
 
 > **invertMatrix**(`matrix`): `number`[][]
 
-Defined in: [journalism-statistics/src/statistics/invertMatrix.ts:47](https://github.com/nshiab/journalism-statistics/blob/v1.5.13/src/statistics/invertMatrix.ts#L47)
+Defined in: [journalism-statistics/src/statistics/invertMatrix.ts:47](https://github.com/nshiab/journalism-statistics/blob/v1.5.14/src/statistics/invertMatrix.ts#L47)
 
 Computes the inverse of a square matrix.
 
@@ -10408,7 +10463,7 @@ try {
 
 > **performChiSquaredGoodnessOfFitTest**\<`T`\>(`data`, `categoryKey`, `observedKey`, `expectedKey`): `object`
 
-Defined in: [journalism-statistics/src/statistics/performChiSquaredGoodnessOfFitTest.ts:103](https://github.com/nshiab/journalism-statistics/blob/v1.5.13/src/statistics/performChiSquaredGoodnessOfFitTest.ts#L103)
+Defined in: [journalism-statistics/src/statistics/performChiSquaredGoodnessOfFitTest.ts:103](https://github.com/nshiab/journalism-statistics/blob/v1.5.14/src/statistics/performChiSquaredGoodnessOfFitTest.ts#L103)
 
 Performs a Chi-Squared goodness of fit test to determine if observed frequencies match expected frequencies.
 
@@ -10560,7 +10615,7 @@ try {
 
 > **performChiSquaredIndependenceTest**\<`T`\>(`data`, `firstVariableKey`, `secondVariableKey`, `countKey`): `object`
 
-Defined in: [journalism-statistics/src/statistics/performChiSquaredIndependenceTest.ts:81](https://github.com/nshiab/journalism-statistics/blob/v1.5.13/src/statistics/performChiSquaredIndependenceTest.ts#L81)
+Defined in: [journalism-statistics/src/statistics/performChiSquaredIndependenceTest.ts:81](https://github.com/nshiab/journalism-statistics/blob/v1.5.14/src/statistics/performChiSquaredIndependenceTest.ts#L81)
 
 Performs a Chi-Squared independence test to determine if two categorical variables are statistically independent or associated.
 
@@ -10691,7 +10746,7 @@ if (result.pValue < 0.01) {
 
 > **performPairedTTest**\<`T`\>(`pairedData`, `firstVariableKey`, `secondVariableKey`, `options?`): `object`
 
-Defined in: [journalism-statistics/src/statistics/performPairedTTest.ts:81](https://github.com/nshiab/journalism-statistics/blob/v1.5.13/src/statistics/performPairedTTest.ts#L81)
+Defined in: [journalism-statistics/src/statistics/performPairedTTest.ts:81](https://github.com/nshiab/journalism-statistics/blob/v1.5.14/src/statistics/performPairedTTest.ts#L81)
 
 Performs a paired t-test for dependent means to determine if there is a significant difference between two related samples.
 
@@ -10845,7 +10900,7 @@ if (testResult.pValue < 0.05) {
 
 > **performTTest**\<`T`\>(`sampleData`, `variableKey`, `hypothesizedMean`, `options?`): `object`
 
-Defined in: [journalism-statistics/src/statistics/performTTest.ts:136](https://github.com/nshiab/journalism-statistics/blob/v1.5.13/src/statistics/performTTest.ts#L136)
+Defined in: [journalism-statistics/src/statistics/performTTest.ts:136](https://github.com/nshiab/journalism-statistics/blob/v1.5.14/src/statistics/performTTest.ts#L136)
 
 Performs a one-sample t-test for independent means to determine if a sample mean is significantly different from a hypothesized population mean.
 
@@ -10999,7 +11054,7 @@ if (testResult.pValue < 0.05) {
 
 > **performTwoSampleTTest**\<`T1`, `T2`, `K`\>(`group1Data`, `group2Data`, `variableKey`, `options?`): `object`
 
-Defined in: [journalism-statistics/src/statistics/performTwoSampleTTest.ts:101](https://github.com/nshiab/journalism-statistics/blob/v1.5.13/src/statistics/performTwoSampleTTest.ts#L101)
+Defined in: [journalism-statistics/src/statistics/performTwoSampleTTest.ts:101](https://github.com/nshiab/journalism-statistics/blob/v1.5.14/src/statistics/performTwoSampleTTest.ts#L101)
 
 Performs a two-sample t-test for independent means to determine if there is a significant difference between two independent groups.
 
@@ -11193,7 +11248,7 @@ if (testResult.pValue < 0.05) {
 
 > **performZTest**\<`T`\>(`populationData`, `sampleData`, `variableKey`, `options?`): `object`
 
-Defined in: [journalism-statistics/src/statistics/performZTest.ts:82](https://github.com/nshiab/journalism-statistics/blob/v1.5.13/src/statistics/performZTest.ts#L82)
+Defined in: [journalism-statistics/src/statistics/performZTest.ts:82](https://github.com/nshiab/journalism-statistics/blob/v1.5.14/src/statistics/performZTest.ts#L82)
 
 Performs a one-sample Z-test to determine if a sample mean is significantly different from a population mean.
 
@@ -11350,7 +11405,7 @@ if (testResult.pValue < 0.05) {
 
 > **stepCir**(`currentValue`, `a`, `b`, `sigma`, `dt`, `shock`): `number`
 
-Defined in: [journalism-statistics/src/statistics/stepCir.ts:13](https://github.com/nshiab/journalism-statistics/blob/v1.5.13/src/statistics/stepCir.ts#L13)
+Defined in: [journalism-statistics/src/statistics/stepCir.ts:13](https://github.com/nshiab/journalism-statistics/blob/v1.5.14/src/statistics/stepCir.ts#L13)
 
 Calculates the next value in a Cox-Ingersoll-Ross (CIR) process.
 
@@ -11404,7 +11459,7 @@ The next value in the process.
 
 > **stepGbm**(`currentValue`, `mu`, `sigma`, `dt`, `shock`): `number`
 
-Defined in: [journalism-statistics/src/statistics/stepGbm.ts:12](https://github.com/nshiab/journalism-statistics/blob/v1.5.13/src/statistics/stepGbm.ts#L12)
+Defined in: [journalism-statistics/src/statistics/stepGbm.ts:12](https://github.com/nshiab/journalism-statistics/blob/v1.5.14/src/statistics/stepGbm.ts#L12)
 
 Calculates the next value in a Geometric Brownian Motion (GBM) process.
 
@@ -11540,7 +11595,7 @@ document.body.appendChild(img);
 
 > **downloadFile**(`url`, `filePath`): `Promise`\<`void`\>
 
-Defined in: [journalism-web-scraping/src/web-scraping/downloadFile.ts:30](https://github.com/nshiab/journalism-web-scraping/blob/v2.0.12/src/web-scraping/downloadFile.ts#L30)
+Defined in: [journalism-web-scraping/src/web-scraping/downloadFile.ts:30](https://github.com/nshiab/journalism-web-scraping/blob/v2.0.13/src/web-scraping/downloadFile.ts#L30)
 
 Downloads a file from a given URL and saves it to a specified local path. This function is useful for programmatically fetching resources from the web, such as datasets, images, or documents.
 
@@ -11584,7 +11639,7 @@ console.log("Image downloaded successfully!");
 
 > **getHtmlTable**(`urlOrHtml`, `options?`): `Promise`\<`Record`\<`string`, `string`\>[]\>
 
-Defined in: [journalism-web-scraping/src/web-scraping/getHtmlTable.ts:43](https://github.com/nshiab/journalism-web-scraping/blob/v2.0.12/src/web-scraping/getHtmlTable.ts#L43)
+Defined in: [journalism-web-scraping/src/web-scraping/getHtmlTable.ts:43](https://github.com/nshiab/journalism-web-scraping/blob/v2.0.13/src/web-scraping/getHtmlTable.ts#L43)
 
 Extracts tabular data from an HTML table from a given URL or an HTML string and returns it as an array of objects. This function is particularly useful for scraping structured data from web pages.
 
@@ -11651,7 +11706,7 @@ console.log(dataFromHtml);
 
 > **getStatCanTable**(`pid`, `options?`): `Promise`\<`string` \| `Record`\<`string`, `string`\>[]\>
 
-Defined in: [journalism-web-scraping/src/web-scraping/getStatCanTable.ts:43](https://github.com/nshiab/journalism-web-scraping/blob/v2.0.12/src/web-scraping/getStatCanTable.ts#L43)
+Defined in: [journalism-web-scraping/src/web-scraping/getStatCanTable.ts:43](https://github.com/nshiab/journalism-web-scraping/blob/v2.0.13/src/web-scraping/getStatCanTable.ts#L43)
 
 Retrieves tabular data from Statistics Canada's website using a provided Product ID (PID). This function automates the process of fetching, unzipping, and parsing the CSV data directly from StatCan's API, making it easy to integrate official Canadian statistics into applications or analyses.
 

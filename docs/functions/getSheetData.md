@@ -10,7 +10,7 @@
 
 > **getSheetData**(`sheetUrl`, `options`): `Promise`\<`string`\>
 
-Defined in: [journalism-google/src/google/getSheetData.ts:64](https://github.com/nshiab/journalism-google/blob/v2.0.5/src/google/getSheetData.ts#L64)
+Defined in: [journalism-google/src/google/getSheetData.ts:64](https://github.com/nshiab/journalism-google/blob/v2.0.6/src/google/getSheetData.ts#L64)
 
 Retrieves data from a Google Sheet.
 
@@ -115,7 +115,7 @@ console.log(dataWithCustomCredentials);
 
 > **getSheetData**(`sheetUrl`, `options?`): `Promise`\<`Record`\<`string`, `string`\>[]\>
 
-Defined in: [journalism-google/src/google/getSheetData.ts:64](https://github.com/nshiab/journalism-google/blob/v2.0.5/src/google/getSheetData.ts#L64)
+Defined in: [journalism-google/src/google/getSheetData.ts:64](https://github.com/nshiab/journalism-google/blob/v2.0.6/src/google/getSheetData.ts#L64)
 
 Retrieves data from a Google Sheet.
 

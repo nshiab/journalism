@@ -8,7 +8,7 @@
 
 > **downloadFromBucket**(`source`, `destination`, `options?`): `Promise`\<`void`\>
 
-Defined in: [journalism-google/src/google/downloadFromBucket.ts:50](https://github.com/nshiab/journalism-google/blob/v2.0.5/src/google/downloadFromBucket.ts#L50)
+Defined in: [journalism-google/src/google/downloadFromBucket.ts:50](https://github.com/nshiab/journalism-google/blob/v2.0.6/src/google/downloadFromBucket.ts#L50)
 
 Downloads a file from a Google Cloud Storage (GCS) bucket to a specified local path. This function provides robust handling for existing local files, allowing you to skip downloads or overwrite files as needed.
 

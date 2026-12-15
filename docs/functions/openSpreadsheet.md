@@ -8,7 +8,7 @@
 
 > **openSpreadsheet**(`spreadsheetUrl`, `options?`): `Promise`\<\{ `sheetId?`: `number`; `spreadsheet`: `GoogleSpreadsheet`; \}\>
 
-Defined in: [journalism-google/src/google/openSpreadsheet.ts:65](https://github.com/nshiab/journalism-google/blob/v2.0.5/src/google/openSpreadsheet.ts#L65)
+Defined in: [journalism-google/src/google/openSpreadsheet.ts:65](https://github.com/nshiab/journalism-google/blob/v2.0.6/src/google/openSpreadsheet.ts#L65)
 
 Opens a Google spreadsheet and returns its loaded representation. When the
 URL identifies a specific tab with a `gid`, that ID is also returned as

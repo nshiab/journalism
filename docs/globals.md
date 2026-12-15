@@ -98,6 +98,7 @@ Combined API reference for `@nshiab/journalism` and `@nshiab/journalism/web`.
 - [deleteFromBucket](functions/deleteFromBucket.md)
 - [downloadFromBucket](functions/downloadFromBucket.md)
 - [filesInBucket](functions/filesInBucket.md)
+- [getBucketReadAccessToken](functions/getBucketReadAccessToken.md)
 - [getSheetData](functions/getSheetData.md)
 - [inBucket](functions/inBucket.md)
 - [openSpreadsheet](functions/openSpreadsheet.md)

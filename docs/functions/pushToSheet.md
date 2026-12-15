@@ -8,7 +8,7 @@
 
 > **pushToSheet**(`data`, `sheetUrl`, `options?`): `Promise`\<`void`\>
 
-Defined in: [journalism-google/src/google/pushToSheet.ts:69](https://github.com/nshiab/journalism-google/blob/v2.0.5/src/google/pushToSheet.ts#L69)
+Defined in: [journalism-google/src/google/pushToSheet.ts:69](https://github.com/nshiab/journalism-google/blob/v2.0.6/src/google/pushToSheet.ts#L69)
 
 Writes data to a Google Sheets tab, either replacing its contents or
 appending rows. The tab can be selected by the URL's `gid` or by title.

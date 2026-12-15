@@ -8,7 +8,7 @@
 
 > **geoToBlender**(`geojsonPath`, `projection`, `outputPath`, `options?`): `Promise`\<`string`\>
 
-Defined in: [journalism-geo/src/geo/geoToBlender.ts:138](https://github.com/nshiab/journalism-geo/blob/v1.0.30/src/geo/geoToBlender.ts#L138)
+Defined in: [journalism-geo/src/geo/geoToBlender.ts:140](https://github.com/nshiab/journalism-geo/blob/v1.0.31/src/geo/geoToBlender.ts#L140)
 
 Converts GeoJSON borders into an OBJ file that can be imported in Blender.
 
@@ -17,6 +17,8 @@ Polygon and MultiPolygon rings are always closed into loops (a closing coordinat
 Flat projection functions are placed on Blender's X/Y plane with Z up and north toward positive Y.
 The `"orthographic"` projection exports borders in 3D on a sphere using `geoTo3D`.
 Set `maxSegmentLength` to add extra vertices along long orthographic segments.
+
+To run the example below, install the projection and winding helpers with `npm install d3-geo @nshiab/journalism-dataviz`.
 
 When fitting a flat projection with `fitExtent`/`fitSize`, run the GeoJSON through `rewind` from `@nshiab/journalism-dataviz` first. Many data sources wind their polygons the wrong way for `d3-geo`, which makes the fit collapse to a near-zero scale and produces an empty-looking OBJ.
 

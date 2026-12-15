@@ -44,24 +44,24 @@
   "dependencies": {
     "@nshiab/journalism-ai": "^3.0.11",
     "@nshiab/journalism-climate": "^1.0.17",
-    "@nshiab/journalism-dataviz": "^1.0.32",
+    "@nshiab/journalism-dataviz": "^1.0.33",
     "@nshiab/journalism-extras": "^1.0.16",
     "@nshiab/journalism-finance": "^2.0.8",
-    "@nshiab/journalism-format": "^1.1.16",
-    "@nshiab/journalism-geo": "^1.0.30",
-    "@nshiab/journalism-google": "^2.0.5",
-    "@nshiab/journalism-statistics": "^1.5.13",
+    "@nshiab/journalism-format": "^1.1.17",
+    "@nshiab/journalism-geo": "^1.0.31",
+    "@nshiab/journalism-google": "^2.0.6",
+    "@nshiab/journalism-statistics": "^1.5.14",
     "@nshiab/journalism-web": "^1.0.16",
-    "@nshiab/journalism-web-scraping": "^2.0.12"
+    "@nshiab/journalism-web-scraping": "^2.0.13"
   },
   "devDependencies": {
-    "@types/node": "24.19.2",
+    "@types/node": "24.19.5",
     "typedoc": "0.28.20",
     "typedoc-github-theme": "0.4.0",
     "typedoc-plugin-llms-txt": "0.1.2",
-    "typedoc-plugin-markdown": "4.14.0",
+    "typedoc-plugin-markdown": "4.14.1",
     "typescript": "6.0.3",
-    "vite-plus": "1.2.0"
+    "vite-plus": "1.10.0"
   },
   "engines": {
     "node": ">=24.21.0"
